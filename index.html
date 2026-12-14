@@ -162,12 +162,19 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .mo.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mo.done::after{content:"";position:absolute;right:5px;top:4px;width:5px;height:5px;border-radius:50%;background:#2FA36B}
 .myr{position:absolute;left:50%;top:100%;transform:translate(-50%,10px);z-index:5;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
-.morb.open .myr{opacity:1;pointer-events:auto}
+.morb.open{z-index:40}
+.mring.orbit .mo{transition:opacity .2s,border-color .15s}
+#mcore{background:#04101d}
+#mcore::before{z-index:1;opacity:.55}
+#mcore > b,#mcore > span{z-index:2}
+#mcore .globe{position:absolute;inset:0;z-index:0;border-radius:50%;overflow:hidden;background-color:#0a2640;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='%232f6b4f'%3E%3Cpath d='M18 22c10-8 30-10 40-2s6 16-2 22-6 14-14 18-16-2-18-10-14-20-6-28z'/%3E%3Cpath d='M44 62c8-2 14 6 14 16s-4 22-10 28-10-4-10-14-4-28 6-30z'/%3E%3Cpath d='M96 18c12-6 34-4 44 2s2 12-6 14-8 10-18 10-16-4-20-12 0-12 0-14z'/%3E%3Cpath d='M104 48c10-4 22 0 24 12s-2 26-10 34-16-2-18-14-6-28 4-32z'/%3E%3Cpath d='M150 20c16-8 44-6 58 2s8 18-4 22-10 14-22 14-20-6-28-12-14-20-4-26z'/%3E%3Cpath d='M186 76c10-4 22 0 22 8s-8 12-18 12-14-16-4-20z'/%3E%3Cpath d='M70 4c10-2 20 2 16 6s-18 2-16-6z'/%3E%3C/g%3E%3C/svg%3E");background-size:192px 96px;background-repeat:repeat-x;background-position:0 0;animation:globe 24s linear infinite}
+#mcore .globe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(120,180,255,.18) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.9) 100%),linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.55))}
+@keyframes globe{to{background-position:-192px 0}}
 .myr button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;padding:0;font-size:12px}
 .mrow:has(.morb.open) .chev{visibility:hidden}
 .vgroup{margin-top:14px}
 @media (max-width:700px){.spheres{gap:28px}}
-@media (prefers-reduced-motion:reduce){.mo,.mcore{transition:none}}
+@media (prefers-reduced-motion:reduce){.mo,.mcore{transition:none}#mcore .globe{animation:none}}
 .switch{display:flex;flex-direction:column;align-items:center;margin:4px 0 22px;padding-top:150px;margin-top:-130px}
 .orb{position:relative;width:68px;height:68px}
 .core{position:absolute;inset:0;border-radius:50%;border:0;cursor:pointer;z-index:2;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
@@ -232,8 +239,7 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
         <button class="chev" id="prevM" aria-label="Предишен месец" data-i18n-attr="aria-label:nav.prevM">‹</button>
         <div class="morb" id="morb">
           <div class="mring" id="mring"></div>
-          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><b id="mname">…</b><span id="myear"></span></button>
-          <div class="myr"><button id="pyr" aria-label="Предишна година" data-i18n-attr="aria-label:nav.prevY">‹</button><span id="yl"></span><button id="nyr" aria-label="Следваща година" data-i18n-attr="aria-label:nav.nextY">›</button></div>
+          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><i class="globe" aria-hidden="true"></i><b id="mname">…</b><span id="myear"></span></button>
         </div>
         <button class="chev" id="nextM" aria-label="Следващ месец" data-i18n-attr="aria-label:nav.nextM">›</button>
       </div>
@@ -1773,12 +1779,11 @@ let VY = null; const doneCache = {};
 function placeRing() {
   const open = $('#morb').classList.contains('open');
   document.querySelectorAll('.mo').forEach((b, i) => {
-    const a = (i / 12) * 2 * Math.PI - Math.PI / 2, r = 118;
+    const a = (i / 12) * 2 * Math.PI - Math.PI / 2 + spinA, r = 118;
     b.style.transform = open ? `translate(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r).toFixed(1)}px) scale(1)` : 'translate(0,0) scale(.4)';
     b.classList.toggle('on', VY === Y && +b.dataset.m === M);
     b.classList.toggle('done', !!doneCache[VY + '-' + (i + 1)]);
   });
-  $('#yl').textContent = VY;
 }
 async function markDone(y) {
   if (!db) return;
@@ -1788,8 +1793,22 @@ async function markDone(y) {
   }));
   if (VY === y) placeRing();
 }
-function openRing() { VY = Y; $('#morb').classList.add('open'); placeRing(); markDone(VY); }
-function closeRing() { $('#morb').classList.remove('open'); placeRing(); }
+// months orbit slowly around the sphere while the ring is open; they stop while the mouse is on a month so it is easy to click
+let spinA = 0, spinRaf = 0, spinT0 = 0, spinWait = 0, spinHold = false;
+const SPIN_MS = 45000, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spinFrame(t) {
+  if (!$('#morb').classList.contains('open')) return;
+  if (spinT0 && !spinHold) spinA += (t - spinT0) / SPIN_MS * 2 * Math.PI;
+  spinT0 = t; placeRing(); spinRaf = requestAnimationFrame(spinFrame);
+}
+function startSpin() { if (CALM) return; clearTimeout(spinWait); spinWait = setTimeout(() => { $('#mring').classList.add('orbit'); spinT0 = 0; cancelAnimationFrame(spinRaf); spinRaf = requestAnimationFrame(spinFrame); }, 400); }
+function stopSpin() { clearTimeout(spinWait); cancelAnimationFrame(spinRaf); $('#mring').classList.remove('orbit'); spinA = 0; }
+$('#mring').addEventListener('mouseover', e => { if (e.target.closest('.mo')) spinHold = true; });
+$('#mring').addEventListener('mouseout', e => { if (e.target.closest('.mo')) spinHold = false; });
+$('#mring').addEventListener('focusin', () => spinHold = true);
+$('#mring').addEventListener('focusout', () => spinHold = false);
+function openRing() { VY = Y; spinA = 0; spinHold = false; $('#morb').classList.add('open'); placeRing(); markDone(VY); startSpin(); }
+function closeRing() { stopSpin(); $('#morb').classList.remove('open'); placeRing(); }
 const CAN_HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let hoverOpenedAt = 0, ringLeaveT = null;
 $('#mcore').addEventListener('click', e => { e.stopPropagation(); if (busy) return; const open = $('#morb').classList.contains('open'); if (open && Date.now() - hoverOpenedAt < 700) return; open ? closeRing() : openRing(); });
@@ -1797,10 +1816,6 @@ if (CAN_HOVER) {
   $('#morb').addEventListener('mouseenter', () => { clearTimeout(ringLeaveT); if (busy || $('#morb').classList.contains('open')) return; hoverOpenedAt = Date.now(); openRing(); });
   $('#morb').addEventListener('mouseleave', () => { clearTimeout(ringLeaveT); ringLeaveT = setTimeout(() => { if ($('#morb').classList.contains('open')) closeRing(); }, 250); });
 }
-// the year arrows move the sphere too: same month, new year, and that month opens right away
-function shiftYear(k) { if (busy) return; VY = Y + k; Y = VY; placeRing(); markDone(VY); openMonth(); }
-$('#pyr').addEventListener('click', e => { e.stopPropagation(); shiftYear(-1); });
-$('#nyr').addEventListener('click', e => { e.stopPropagation(); shiftYear(1); });
 document.addEventListener('click', e => { if (!e.target.closest('#morb') && $('#morb').classList.contains('open')) closeRing(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#morb').classList.contains('open')) closeRing(); });
 
