@@ -168,14 +168,15 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 #mcore > b,#mcore > span{z-index:2}
 #mcore .globe{position:absolute;inset:0;z-index:0;border-radius:50%;overflow:hidden;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='%23ffffff' fill-opacity='.1'%3E%3Cpath d='M18 22c10-8 30-10 40-2s6 16-2 22-6 14-14 18-16-2-18-10-14-20-6-28z'/%3E%3Cpath d='M44 62c8-2 14 6 14 16s-4 22-10 28-10-4-10-14-4-28 6-30z'/%3E%3Cpath d='M96 18c12-6 34-4 44 2s2 12-6 14-8 10-18 10-16-4-20-12 0-12 0-14z'/%3E%3Cpath d='M104 48c10-4 22 0 24 12s-2 26-10 34-16-2-18-14-6-28 4-32z'/%3E%3Cpath d='M150 20c16-8 44-6 58 2s8 18-4 22-10 14-22 14-20-6-28-12-14-20-4-26z'/%3E%3Cpath d='M186 76c10-4 22 0 22 8s-8 12-18 12-14-16-4-20z'/%3E%3Cpath d='M70 4c10-2 20 2 16 6s-18 2-16-6z'/%3E%3C/g%3E%3C/svg%3E");background-size:192px 96px;background-repeat:repeat-x;background-position:0 0;animation:globe 24s linear infinite}
 #mcore .globe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 78%,rgba(0,0,0,.9) 100%)}
-@keyframes globe{to{background-position:-192px 0}}
-/* Betty theme: the sphere is the Betty logo, turning around its axis */
-:root[data-skin="betty"] #mcore{background:#FFDD6E;box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 22px rgba(255,201,0,.25)}
-:root[data-skin="betty"] #mcore .globe{background-color:#FFDD6E;background-image:var(--logo);background-size:84px 84px;background-position:0 50%;animation:globeB 7s linear infinite}
-:root[data-skin="betty"] #mcore .globe::after{background:radial-gradient(circle at 40% 32%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 35%,rgba(0,0,0,.15) 62%,rgba(0,0,0,.6) 100%)}
-:root[data-skin="betty"] #mcore::before{opacity:.45}
+@keyframes globe{to{background-position:192px 0}}
+/* Betty theme: the sphere is the Betty logo as a coin, spinning in 3D around its vertical axis */
+:root[data-skin="betty"] #mcore{background:transparent;box-shadow:none;overflow:visible}
+:root[data-skin="betty"] #mcore::before,:root[data-skin="betty"] #mcore::after{display:none}
+:root[data-skin="betty"] #mcore .globe{overflow:visible;border-radius:0;background:none;transform-style:preserve-3d;animation:coin 4.5s linear infinite}
+:root[data-skin="betty"] #mcore .globe::before,:root[data-skin="betty"] #mcore .globe::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--logo) center/100% 100% no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+:root[data-skin="betty"] #mcore .globe::after{transform:rotateY(180deg)}
 :root[data-skin="betty"] #mcore > b,:root[data-skin="betty"] #mcore > span{color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}
-@keyframes globeB{from{background-position:0 50%}to{background-position:-84px 50%}}
+@keyframes coin{from{transform:perspective(320px) rotateY(0deg)}to{transform:perspective(320px) rotateY(360deg)}}
 /* Midnight theme: an electric plasma orb, the lightning turns with it and flickers */
 :root[data-skin="midnight"] #mcore{background:radial-gradient(circle at 50% 46%,#3157e8 0%,#1a2fae 38%,#0b1468 68%,#040830 100%);animation:orbGlow 2.6s ease-in-out infinite}
 :root[data-skin="midnight"] #mcore::before{opacity:.18}
@@ -187,7 +188,7 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .aura::before,.aura::after{content:"";position:absolute;inset:0;background-size:100% 100%}
 .aura::before{background-image:var(--rays1);animation:flickA 1.3s steps(1) infinite}
 .aura::after{background-image:var(--rays2);animation:flickB 1.3s steps(1) infinite}
-@keyframes globeE{from{background-position:0 0,0 0}to{background-position:-192px 0,-160px 0}}
+@keyframes globeE{from{background-position:0 0,0 0}to{background-position:192px 0,160px 0}}
 @keyframes crackle{0%{filter:brightness(1)}20%{filter:brightness(1.45)}26%{filter:brightness(.85)}55%{filter:brightness(1.15)}70%{filter:brightness(1.6)}76%{filter:brightness(1)}}
 @keyframes orbGlow{0%,100%{box-shadow:0 0 14px 3px rgba(70,140,255,.75),0 0 38px 10px rgba(40,90,255,.35),inset 0 0 16px rgba(140,200,255,.55)}50%{box-shadow:0 0 22px 6px rgba(90,160,255,.95),0 0 56px 16px rgba(40,90,255,.45),inset 0 0 22px rgba(160,215,255,.75)}}
 @keyframes auraSpin{to{transform:rotate(360deg)}}
