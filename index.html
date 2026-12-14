@@ -136,6 +136,21 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .rowbtn{border:0;background:none;cursor:pointer;color:var(--muted);padding:4px 6px;border-radius:6px;font-size:15px}
 .rowbtn:hover{background:var(--line2)}
 .section{margin:26px 0 10px;font-size:17px;font-weight:600}
+.accwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.accbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.accbox h3{margin:0 0 8px;font-size:14.5px;font-weight:600}
+.acclist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.acclist li{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 8px;border:1px solid var(--line2);border-radius:9px}
+.acclist li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.acclist li em{font-style:normal;font-size:12px;color:var(--muted)}
+.acclist li button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+.acclist li button:hover{color:var(--bad)}
+.acclist .empty{color:var(--muted);border-style:dashed}
+.accadd{display:flex;gap:8px}.accadd input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.robadge{font-size:12.5px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+/* viewers: the schedule only, nothing that changes it */
+.ro-view #gen,.ro-view #fix,.ro-view #mailBtn,.ro-view #vacBtn,.ro-view #importX,.ro-view #clearRes,.ro-view #clearReq,.ro-view #normAuto,.ro-view .vgroup{display:none!important}
+.ro-view .cell,.ro-view .covfix{cursor:default}
 .hint{color:var(--muted);font-size:13.5px;max-width:75ch;margin:4px 0 12px}
 .rules{display:flex;flex-wrap:wrap;gap:14px 28px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .rules label{display:flex;align-items:center;gap:8px;font-size:14px}
@@ -196,9 +211,12 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 @keyframes flickB{0%{opacity:.25}45%{opacity:1}60%{opacity:.4}80%{opacity:1}}
 @media (prefers-reduced-motion:reduce){:root[data-skin] #mcore,:root[data-skin] #mcore .globe,.aura,.aura::before,.aura::after{animation:none}}
 #floaties{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#floaties img{position:absolute;left:0;top:0;border-radius:50%;opacity:var(--o);animation:var(--dir) var(--t) linear var(--dl) infinite;will-change:transform}
+#floaties > *{position:absolute;left:0;top:0;border-radius:50%;opacity:var(--o);animation:var(--dir) var(--t) linear var(--dl) infinite;will-change:transform}
 #floaties img.sev{border-radius:6px}
-#floaties img.far{filter:blur(.4px)}
+#floaties .far{filter:blur(.4px)}
+/* Betty logos spin like a coin: -90° → 90° on repeat, edge-on at the jump, so the B is never mirrored */
+#floaties .coin img{display:block;animation:coinF var(--c) linear var(--cd) infinite}
+@keyframes coinF{from{transform:perspective(160px) rotateY(-90deg)}to{transform:perspective(160px) rotateY(90deg)}}
 @keyframes floatDown{from{transform:translate(var(--x),-80px) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),calc(100vh + 80px)) rotate(var(--r))}}
 @keyframes floatUp{from{transform:translate(var(--x),calc(100vh + 80px)) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),-80px) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#floaties{display:none}}
@@ -262,6 +280,7 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
     <button class="btn" id="export" disabled data-i18n="btn.export">Свали Excel</button>
     <button class="btn skinbtn" id="skinBtn" aria-haspopup="true" data-i18n-attr="aria-label:btn.theme"><span class="dots" id="skinDots"></span><span data-i18n="btn.theme">Тема</span></button>
     <button class="btn skinbtn" id="langBtn" aria-haspopup="true" data-i18n-attr="aria-label:btn.lang"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="langShort">BG</span></button>
+    <span class="robadge" id="roBadge" hidden data-i18n="acc.badge">Само преглед</span>
     <button class="btn" id="logout" data-i18n="btn.logout">Изход</button>
   </header>
   <nav class="switch" aria-label="Месец и изглед" data-i18n-attr="aria-label:nav.aria">
@@ -323,6 +342,14 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
     <div class="teamwrap" id="teamtbl"></div>
     <p class="hint" id="teamcount" style="color:var(--bad)"></p>
     <button class="btn" id="addp" data-i18n="team.add">Добави човек</button>
+    <div class="section" data-i18n="acc.h">Достъп до платформата</div>
+    <p class="hint" data-i18n="acc.hint">Админите виждат и редактират всичко. Зрителите само гледат графика и свалят Excel. Добавяй служебния Google имейл на човека.</p>
+    <div class="accwrap">
+      <div class="accbox"><h3 data-i18n="acc.admins">Админи – редактират</h3><ul id="accAdmins" class="acclist"></ul>
+        <form class="accadd" data-list="admins"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></div>
+      <div class="accbox"><h3 data-i18n="acc.viewers">Зрители – само преглед</h3><ul id="accViewers" class="acclist"></ul>
+        <form class="accadd" data-list="viewers"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></div>
+    </div>
   </section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -354,7 +381,7 @@ bg: {
   'bar.norm': 'Работни дни', 'bar.normAuto': 'Изчисли автоматично', 'bar.import': 'Качи Excel', 'bar.importTitle': 'Замени графика за месеца с готов Excel файл',
   'bar.clearRes': 'Изчисти генерираното', 'bar.clearReq': 'Махни всички ръчни промени',
   'leg.V': 'Отпуск', 'leg.S': 'SL – болничен', 'leg.X': 'Не е в екипа', 'leg.pin': '● закачено',
-  'rules.h': 'Правила за всички', 'rules.mWant': '07-16 за предпочитане', 'e.week6': '{n} смени в седмицата от {w} – по изключение, има 36ч почивка', 'st.warn': 'По изключение:', 'rules.aMin': '15-00 при нужда минимум', 'rules.mMax': '07-16 най-много', 'e.covMax': '{d}-ви: {n} на {s}, най-много {m}', 'st.thinA': 'Не стигат хора за всички смени, затова 15-00 е с човек по-малко в {n} дни: {days}.', 'st.cap': 'Капацитет: трябват {need} смени, а хората имат {have} работни дни – поне {n} смени ще останат непокрити. Първо отстъпва 15-00, после 23-07.', 'mail.btn': 'Рекуести от мейл', 'mail.title': 'Рекуести за {m} {y}', 'mail.hint': 'Постави рекуестите от мейлите – на български или английски. Най-сигурно е всеки ред да започва с името: „Денис: почивка 4 и 5, нощни 10–12“. Може и цели мейли (с „From:“ или подпис накрая). Разбира и празници: Коледа/X-mas = 24–26, Бъдни вечер = 24. „На работа“ без смяна закача само, че иска да работи – смяната я избира генераторът. Натисни „Разчети“, провери и „Нанеси“ – става като ръчно закачени клетки.', 'mail.ph': 'Денис: почивка на 4 и 5, нощни 10-12\nAtanas: vacation 30-31, 15-00 on 24\nНатали: искам 15-00 на 24, 25 и 26', 'mail.read': 'Разчети', 'mail.cancel': 'Затвори', 'mail.apply': 'Нанеси ({n})', 'mail.col': 'Рекуести (дни)', 'mail.none': 'Не намерих рекуести с дати.', 'mail.notes': 'Провери ръчно:', 'mail.assumed': 'Смяната е взета от предното изречение', 'mail.replaces': 'Сменя вече закачени клетки: {days}', 'mail.done': 'Нанесени рекуести: {n}. Генерирай пак, за да се нагоди графикът.', 'mail.n.unknownName': 'Не разпознах името „{arg}“ (трябва да е като в „Екип и правила“): {text}', 'mail.n.noName': 'Не е ясно за кого е: „{text}“', 'mail.n.negated': '{name}: „{text}“ – смяна, която да НЯМА, не може да се закачи като клетка. Нанеси я ръчно.', 'mail.n.noDates': '{name}: няма дати в „{text}“', 'mail.n.noKw': '{name}: има дати, но не и каква смяна в „{text}“', 'mail.n.otherMonth': '{name}: дата от друг месец в „{text}“ – пропусната', 'mail.n.badDay': '{name}: ден {arg} го няма в този месец', 'mail.n.conflict': '{name}: за ден {arg} има две различни смени – остава последната', 'mail.n.cantWork': '{name}: „{text}“ – не може да работи, затова закачих почивка. Ако е само за част от деня, промени клетката ръчно.', 'lbl.W': 'Раб.', 'g.wantWork': ' – иска да е на работа (смяната я избира генераторът)', 'e.wantWork': 'иска да е на работа на {d}-ви', 'mail.alias': '„{arg}“ е:', 'rules.nMin': '23-07 при нужда минимум', 'st.thin': 'За да се спазят всички правила и заявки, {n} нощи са с по {m} души: {days}.', 'st.thin1': 'За да се спазят всички правила и заявки, 1 нощ е с {m} души: {days}.', 'rules.atLeast': 'поне', 'rules.exactly': 'точно', 'rules.people': 'души',
+  'rules.h': 'Правила за всички', 'acc.h': 'Достъп до платформата', 'acc.hint': 'Админите виждат и редактират всичко. Зрителите само гледат графика и свалят Excel. Добавяй служебния Google имейл на човека.', 'acc.admins': 'Админи – редактират', 'acc.viewers': 'Зрители – само преглед', 'acc.add': 'Добави', 'acc.ph': 'имейл@betty.ca', 'acc.owner': 'собственик', 'acc.you': 'ти', 'acc.none': 'Още няма никого', 'acc.bad': 'Невалиден имейл', 'acc.rm': 'Махни {e}', 'acc.cRm': 'Да махна ли {e}? Губи достъпа си веднага.', 'acc.saved': 'Достъпът е запазен', 'acc.fail': 'Достъпът не се запази: {e}. Сложи новите правила във Firebase.', 'acc.badge': 'Само преглед', 'st.viewReady': 'Това е графикът за месеца. Цъкни име, за да видиш часовете, или свали Excel.', 'st.viewNone': 'Графикът за този месец още не е готов.', 'rules.mWant': '07-16 за предпочитане', 'e.week6': '{n} смени в седмицата от {w} – по изключение, има 36ч почивка', 'st.warn': 'По изключение:', 'rules.aMin': '15-00 при нужда минимум', 'rules.mMax': '07-16 най-много', 'e.covMax': '{d}-ви: {n} на {s}, най-много {m}', 'st.thinA': 'Не стигат хора за всички смени, затова 15-00 е с човек по-малко в {n} дни: {days}.', 'st.cap': 'Капацитет: трябват {need} смени, а хората имат {have} работни дни – поне {n} смени ще останат непокрити. Първо отстъпва 15-00, после 23-07.', 'mail.btn': 'Рекуести от мейл', 'mail.title': 'Рекуести за {m} {y}', 'mail.hint': 'Постави рекуестите от мейлите – на български или английски. Най-сигурно е всеки ред да започва с името: „Денис: почивка 4 и 5, нощни 10–12“. Може и цели мейли (с „From:“ или подпис накрая). Разбира и празници: Коледа/X-mas = 24–26, Бъдни вечер = 24. „На работа“ без смяна закача само, че иска да работи – смяната я избира генераторът. Натисни „Разчети“, провери и „Нанеси“ – става като ръчно закачени клетки.', 'mail.ph': 'Денис: почивка на 4 и 5, нощни 10-12\nAtanas: vacation 30-31, 15-00 on 24\nНатали: искам 15-00 на 24, 25 и 26', 'mail.read': 'Разчети', 'mail.cancel': 'Затвори', 'mail.apply': 'Нанеси ({n})', 'mail.col': 'Рекуести (дни)', 'mail.none': 'Не намерих рекуести с дати.', 'mail.notes': 'Провери ръчно:', 'mail.assumed': 'Смяната е взета от предното изречение', 'mail.replaces': 'Сменя вече закачени клетки: {days}', 'mail.done': 'Нанесени рекуести: {n}. Генерирай пак, за да се нагоди графикът.', 'mail.n.unknownName': 'Не разпознах името „{arg}“ (трябва да е като в „Екип и правила“): {text}', 'mail.n.noName': 'Не е ясно за кого е: „{text}“', 'mail.n.negated': '{name}: „{text}“ – смяна, която да НЯМА, не може да се закачи като клетка. Нанеси я ръчно.', 'mail.n.noDates': '{name}: няма дати в „{text}“', 'mail.n.noKw': '{name}: има дати, но не и каква смяна в „{text}“', 'mail.n.otherMonth': '{name}: дата от друг месец в „{text}“ – пропусната', 'mail.n.badDay': '{name}: ден {arg} го няма в този месец', 'mail.n.conflict': '{name}: за ден {arg} има две различни смени – остава последната', 'mail.n.cantWork': '{name}: „{text}“ – не може да работи, затова закачих почивка. Ако е само за част от деня, промени клетката ръчно.', 'lbl.W': 'Раб.', 'g.wantWork': ' – иска да е на работа (смяната я избира генераторът)', 'e.wantWork': 'иска да е на работа на {d}-ви', 'mail.alias': '„{arg}“ е:', 'rules.nMin': '23-07 при нужда минимум', 'st.thin': 'За да се спазят всички правила и заявки, {n} нощи са с по {m} души: {days}.', 'st.thin1': 'За да се спазят всички правила и заявки, 1 нощ е с {m} души: {days}.', 'rules.atLeast': 'поне', 'rules.exactly': 'точно', 'rules.people': 'души',
   'rules.maxRun': 'Максимум поредни работни дни', 'rules.maxWeek': 'Максимум дни в седмица (Пн–Нд)',
   'rules.hint': 'Винаги се спазват: поне 36 часа почивка всяка седмица, без 15-00 → 07-16, без 07-16 → 23-07 и без нощна → 07-16 или 15-00 на следващия ден. След нощна има поне 2 пълни почивни дни преди 07-16 (без „фалшив“ почивен ден). Отпуските и болничните (SL) се броят към работните дни, както в Excel-а. Дните, в които човек не е в екипа, намаляват нормата му с работните дни от този период.',
   'team.h': 'Хората', 'team.add': 'Добави човек',
@@ -418,7 +445,7 @@ en: {
   'bar.norm': 'Working days', 'bar.normAuto': 'Calculate automatically', 'bar.import': 'Upload Excel', 'bar.importTitle': "Replace this month's schedule with a finished Excel file",
   'bar.clearRes': 'Clear generated', 'bar.clearReq': 'Remove all manual changes',
   'leg.V': 'Vacation', 'leg.S': 'SL – sick leave', 'leg.X': 'Not in the team', 'leg.pin': '● pinned',
-  'rules.h': 'Rules for everyone', 'rules.mWant': '07-16 preferred', 'e.week6': '{n} shifts in the week from {w} – exception, 36h rest is kept', 'st.warn': 'Exceptions:', 'rules.aMin': '15-00 if needed at least', 'rules.mMax': '07-16 at most', 'e.covMax': 'Day {d}: {n} on {s}, at most {m}', 'st.thinA': 'There are not enough people for every shift, so 15-00 runs one person short on {n} days: {days}.', 'st.cap': 'Capacity: {need} shifts are needed, but the people have {have} working days – at least {n} shifts will stay uncovered. 15-00 gives way first, then 23-07.', 'mail.btn': 'Requests from e-mail', 'mail.title': 'Requests for {m} {y}', 'mail.hint': 'Paste the requests from the e-mails – in Bulgarian or English. Safest is one line per person starting with the name: "Denis: off 4 and 5, nights 10-12". Whole e-mails work too (with "From:" or a signature at the end). Holidays work: Christmas/X-mas = 24–26, Christmas Eve = 24. "Working" without a shift pins only that the person wants to work – the generator picks the shift. Press "Read", check, then "Apply" – they become pinned cells.', 'mail.ph': 'Denis: off on 4 and 5, nights 10-12\nAtanas: vacation 30-31, 15-00 on 24\nНатали: искам 15-00 на 24, 25 и 26', 'mail.read': 'Read', 'mail.cancel': 'Close', 'mail.apply': 'Apply ({n})', 'mail.col': 'Requests (days)', 'mail.none': 'No requests with dates found.', 'mail.notes': 'Check by hand:', 'mail.assumed': 'The shift was taken from the sentence before', 'mail.replaces': 'Replaces pinned cells: {days}', 'mail.done': 'Requests applied: {n}. Generate again to fit the schedule around them.', 'mail.n.unknownName': 'Didn\'t recognise the name "{arg}" (it must match "Team and rules"): {text}', 'mail.n.noName': 'Not clear who this is for: "{text}"', 'mail.n.negated': '{name}: "{text}" – a shift someone does NOT want can\'t be pinned as a cell. Set it by hand.', 'mail.n.noDates': '{name}: no dates in "{text}"', 'mail.n.noKw': '{name}: dates but no shift in "{text}"', 'mail.n.otherMonth': '{name}: a date from another month in "{text}" – skipped', 'mail.n.badDay': '{name}: day {arg} is not in this month', 'mail.n.conflict': '{name}: day {arg} was asked with two different shifts – the last one is kept', 'mail.n.cantWork': '{name}: "{text}" – can\'t work, so a day off was pinned. If it is only part of the day, change the cell by hand.', 'lbl.W': 'Work', 'g.wantWork': ' – wants to work (the generator picks the shift)', 'e.wantWork': 'wants to work on day {d}', 'mail.alias': '"{arg}" is:', 'rules.nMin': '23-07 if needed at least', 'st.thin': 'To keep all rules and requests, {n} nights run with {m} people: {days}.', 'st.thin1': 'To keep all rules and requests, 1 night runs with {m} people: {days}.', 'rules.atLeast': 'at least', 'rules.exactly': 'exactly', 'rules.people': 'people',
+  'rules.h': 'Rules for everyone', 'acc.h': 'Access to the platform', 'acc.hint': 'Admins see and edit everything. Viewers only see the schedule and download the Excel. Add the person\'s work Google email.', 'acc.admins': 'Admins – can edit', 'acc.viewers': 'Viewers – view only', 'acc.add': 'Add', 'acc.ph': 'email@betty.ca', 'acc.owner': 'owner', 'acc.you': 'you', 'acc.none': 'Nobody yet', 'acc.bad': 'Invalid email', 'acc.rm': 'Remove {e}', 'acc.cRm': 'Remove {e}? They lose access right away.', 'acc.saved': 'Access saved', 'acc.fail': 'Access was not saved: {e}. Put the new rules in Firebase.', 'acc.badge': 'View only', 'st.viewReady': 'This is the schedule for the month. Click a name to see the hours, or download the Excel.', 'st.viewNone': 'The schedule for this month is not ready yet.', 'rules.mWant': '07-16 preferred', 'e.week6': '{n} shifts in the week from {w} – exception, 36h rest is kept', 'st.warn': 'Exceptions:', 'rules.aMin': '15-00 if needed at least', 'rules.mMax': '07-16 at most', 'e.covMax': 'Day {d}: {n} on {s}, at most {m}', 'st.thinA': 'There are not enough people for every shift, so 15-00 runs one person short on {n} days: {days}.', 'st.cap': 'Capacity: {need} shifts are needed, but the people have {have} working days – at least {n} shifts will stay uncovered. 15-00 gives way first, then 23-07.', 'mail.btn': 'Requests from e-mail', 'mail.title': 'Requests for {m} {y}', 'mail.hint': 'Paste the requests from the e-mails – in Bulgarian or English. Safest is one line per person starting with the name: "Denis: off 4 and 5, nights 10-12". Whole e-mails work too (with "From:" or a signature at the end). Holidays work: Christmas/X-mas = 24–26, Christmas Eve = 24. "Working" without a shift pins only that the person wants to work – the generator picks the shift. Press "Read", check, then "Apply" – they become pinned cells.', 'mail.ph': 'Denis: off on 4 and 5, nights 10-12\nAtanas: vacation 30-31, 15-00 on 24\nНатали: искам 15-00 на 24, 25 и 26', 'mail.read': 'Read', 'mail.cancel': 'Close', 'mail.apply': 'Apply ({n})', 'mail.col': 'Requests (days)', 'mail.none': 'No requests with dates found.', 'mail.notes': 'Check by hand:', 'mail.assumed': 'The shift was taken from the sentence before', 'mail.replaces': 'Replaces pinned cells: {days}', 'mail.done': 'Requests applied: {n}. Generate again to fit the schedule around them.', 'mail.n.unknownName': 'Didn\'t recognise the name "{arg}" (it must match "Team and rules"): {text}', 'mail.n.noName': 'Not clear who this is for: "{text}"', 'mail.n.negated': '{name}: "{text}" – a shift someone does NOT want can\'t be pinned as a cell. Set it by hand.', 'mail.n.noDates': '{name}: no dates in "{text}"', 'mail.n.noKw': '{name}: dates but no shift in "{text}"', 'mail.n.otherMonth': '{name}: a date from another month in "{text}" – skipped', 'mail.n.badDay': '{name}: day {arg} is not in this month', 'mail.n.conflict': '{name}: day {arg} was asked with two different shifts – the last one is kept', 'mail.n.cantWork': '{name}: "{text}" – can\'t work, so a day off was pinned. If it is only part of the day, change the cell by hand.', 'lbl.W': 'Work', 'g.wantWork': ' – wants to work (the generator picks the shift)', 'e.wantWork': 'wants to work on day {d}', 'mail.alias': '"{arg}" is:', 'rules.nMin': '23-07 if needed at least', 'st.thin': 'To keep all rules and requests, {n} nights run with {m} people: {days}.', 'st.thin1': 'To keep all rules and requests, 1 night runs with {m} people: {days}.', 'rules.atLeast': 'at least', 'rules.exactly': 'exactly', 'rules.people': 'people',
   'rules.maxRun': 'Max consecutive working days', 'rules.maxWeek': 'Max days per week (Mon–Sun)',
   'rules.hint': 'Always kept: at least 36 hours of rest every week, no 15-00 → 07-16, no 07-16 → 23-07 and no night → 07-16 or 15-00 the next day. After a night there are at least 2 full days off before a 07-16 (no "fake" day off). Vacation and sick leave (SL) count as working days, as in the Excel. Days when someone is not in the team lower their target by the working days in that period.',
   'team.h': 'People', 'team.add': 'Add person',
@@ -482,7 +509,7 @@ el: {
   'bar.norm': 'Εργάσιμες ημέρες', 'bar.normAuto': 'Αυτόματος υπολογισμός', 'bar.import': 'Μεταφόρτωση Excel', 'bar.importTitle': 'Αντικατάσταση του προγράμματος του μήνα με έτοιμο αρχείο Excel',
   'bar.clearRes': 'Καθαρισμός παραγόμενου', 'bar.clearReq': 'Αφαίρεση όλων των χειροκίνητων αλλαγών',
   'leg.V': 'Άδεια', 'leg.S': 'SL – αναρρωτική', 'leg.X': 'Εκτός ομάδας', 'leg.pin': '● καρφιτσωμένο',
-  'rules.h': 'Κανόνες για όλους', 'rules.mWant': '07-16 κατά προτίμηση', 'e.week6': '{n} βάρδιες στην εβδομάδα από {w} – εξαίρεση, τηρούνται 36 ώρες ξεκούρασης', 'st.warn': 'Εξαιρέσεις:', 'rules.aMin': '15-00 αν χρειαστεί τουλάχιστον', 'rules.mMax': '07-16 το πολύ', 'e.covMax': '{d}: {n} στη {s}, το πολύ {m}', 'st.thinA': 'Δεν φτάνουν τα άτομα για όλες τις βάρδιες, γι’ αυτό η 15-00 έχει ένα άτομο λιγότερο σε {n} ημέρες: {days}.', 'st.cap': 'Χωρητικότητα: χρειάζονται {need} βάρδιες, αλλά τα άτομα έχουν {have} εργάσιμες – τουλάχιστον {n} βάρδιες θα μείνουν ακάλυπτες. Πρώτα υποχωρεί η 15-00, μετά η 23-07.', 'mail.btn': 'Αιτήματα από email', 'mail.title': 'Αιτήματα για {m} {y}', 'mail.hint': 'Επικολλήστε τα αιτήματα από τα email – στα βουλγαρικά ή στα αγγλικά. Το πιο σίγουρο είναι μία γραμμή ανά άτομο που ξεκινά με το όνομα: «Denis: off 4 and 5, nights 10-12». Πατήστε «Ανάγνωση», ελέγξτε και «Εφαρμογή» – γίνονται καρφιτσωμένα κελιά.', 'mail.ph': 'Denis: off on 4 and 5, nights 10-12\nAtanas: vacation 30-31, 15-00 on 24', 'mail.read': 'Ανάγνωση', 'mail.cancel': 'Κλείσιμο', 'mail.apply': 'Εφαρμογή ({n})', 'mail.col': 'Αιτήματα (ημέρες)', 'mail.none': 'Δεν βρέθηκαν αιτήματα με ημερομηνίες.', 'mail.notes': 'Ελέγξτε χειροκίνητα:', 'mail.assumed': 'Η βάρδια πάρθηκε από την προηγούμενη πρόταση', 'mail.replaces': 'Αντικαθιστά καρφιτσωμένα κελιά: {days}', 'mail.done': 'Εφαρμόστηκαν αιτήματα: {n}. Δημιουργήστε ξανά το πρόγραμμα.', 'mail.n.unknownName': 'Δεν αναγνωρίστηκε το όνομα «{arg}»: {text}', 'mail.n.noName': 'Δεν είναι σαφές για ποιον είναι: «{text}»', 'mail.n.negated': '{name}: «{text}» – βάρδια που ΔΕΝ θέλει κάποιος δεν μπορεί να καρφιτσωθεί. Ορίστε τη χειροκίνητα.', 'mail.n.noDates': '{name}: χωρίς ημερομηνίες στο «{text}»', 'mail.n.noKw': '{name}: ημερομηνίες χωρίς βάρδια στο «{text}»', 'mail.n.otherMonth': '{name}: ημερομηνία άλλου μήνα στο «{text}» – παραλείφθηκε', 'mail.n.badDay': '{name}: η ημέρα {arg} δεν υπάρχει σε αυτόν τον μήνα', 'mail.n.conflict': '{name}: η ημέρα {arg} ζητήθηκε με δύο βάρδιες – κρατιέται η τελευταία', 'mail.n.cantWork': '{name}: «{text}» – δεν μπορεί να εργαστεί, οπότε καρφιτσώθηκε ρεπό. Αν αφορά μόνο μέρος της ημέρας, αλλάξτε το κελί χειροκίνητα.', 'lbl.W': 'Εργ.', 'g.wantWork': ' – θέλει να εργαστεί (τη βάρδια την επιλέγει το πρόγραμμα)', 'e.wantWork': 'θέλει να εργαστεί στις {d}', 'mail.alias': '«{arg}» είναι:', 'rules.nMin': '23-07 αν χρειαστεί τουλάχιστον', 'st.thin': 'Για να τηρηθούν όλοι οι κανόνες και τα αιτήματα, {n} νύχτες έχουν {m} άτομα: {days}.', 'st.thin1': 'Για να τηρηθούν όλοι οι κανόνες και τα αιτήματα, 1 νύχτα έχει {m} άτομα: {days}.', 'rules.atLeast': 'τουλάχιστον', 'rules.exactly': 'ακριβώς', 'rules.people': 'άτομα',
+  'rules.h': 'Κανόνες για όλους', 'acc.h': 'Πρόσβαση στην πλατφόρμα', 'acc.hint': 'Οι διαχειριστές βλέπουν και επεξεργάζονται τα πάντα. Οι θεατές μόνο βλέπουν το πρόγραμμα και κατεβάζουν το Excel. Προσθέστε το εταιρικό email Google.', 'acc.admins': 'Διαχειριστές – επεξεργασία', 'acc.viewers': 'Θεατές – μόνο προβολή', 'acc.add': 'Προσθήκη', 'acc.ph': 'email@betty.ca', 'acc.owner': 'κάτοχος', 'acc.you': 'εσύ', 'acc.none': 'Κανείς ακόμα', 'acc.bad': 'Μη έγκυρο email', 'acc.rm': 'Αφαίρεση {e}', 'acc.cRm': 'Αφαίρεση {e}; Χάνει αμέσως την πρόσβαση.', 'acc.saved': 'Η πρόσβαση αποθηκεύτηκε', 'acc.fail': 'Η πρόσβαση δεν αποθηκεύτηκε: {e}. Βάλτε τους νέους κανόνες στο Firebase.', 'acc.badge': 'Μόνο προβολή', 'st.viewReady': 'Αυτό είναι το πρόγραμμα του μήνα. Κάντε κλικ σε ένα όνομα για τις ώρες ή κατεβάστε το Excel.', 'st.viewNone': 'Το πρόγραμμα αυτού του μήνα δεν είναι ακόμα έτοιμο.', 'rules.mWant': '07-16 κατά προτίμηση', 'e.week6': '{n} βάρδιες στην εβδομάδα από {w} – εξαίρεση, τηρούνται 36 ώρες ξεκούρασης', 'st.warn': 'Εξαιρέσεις:', 'rules.aMin': '15-00 αν χρειαστεί τουλάχιστον', 'rules.mMax': '07-16 το πολύ', 'e.covMax': '{d}: {n} στη {s}, το πολύ {m}', 'st.thinA': 'Δεν φτάνουν τα άτομα για όλες τις βάρδιες, γι’ αυτό η 15-00 έχει ένα άτομο λιγότερο σε {n} ημέρες: {days}.', 'st.cap': 'Χωρητικότητα: χρειάζονται {need} βάρδιες, αλλά τα άτομα έχουν {have} εργάσιμες – τουλάχιστον {n} βάρδιες θα μείνουν ακάλυπτες. Πρώτα υποχωρεί η 15-00, μετά η 23-07.', 'mail.btn': 'Αιτήματα από email', 'mail.title': 'Αιτήματα για {m} {y}', 'mail.hint': 'Επικολλήστε τα αιτήματα από τα email – στα βουλγαρικά ή στα αγγλικά. Το πιο σίγουρο είναι μία γραμμή ανά άτομο που ξεκινά με το όνομα: «Denis: off 4 and 5, nights 10-12». Πατήστε «Ανάγνωση», ελέγξτε και «Εφαρμογή» – γίνονται καρφιτσωμένα κελιά.', 'mail.ph': 'Denis: off on 4 and 5, nights 10-12\nAtanas: vacation 30-31, 15-00 on 24', 'mail.read': 'Ανάγνωση', 'mail.cancel': 'Κλείσιμο', 'mail.apply': 'Εφαρμογή ({n})', 'mail.col': 'Αιτήματα (ημέρες)', 'mail.none': 'Δεν βρέθηκαν αιτήματα με ημερομηνίες.', 'mail.notes': 'Ελέγξτε χειροκίνητα:', 'mail.assumed': 'Η βάρδια πάρθηκε από την προηγούμενη πρόταση', 'mail.replaces': 'Αντικαθιστά καρφιτσωμένα κελιά: {days}', 'mail.done': 'Εφαρμόστηκαν αιτήματα: {n}. Δημιουργήστε ξανά το πρόγραμμα.', 'mail.n.unknownName': 'Δεν αναγνωρίστηκε το όνομα «{arg}»: {text}', 'mail.n.noName': 'Δεν είναι σαφές για ποιον είναι: «{text}»', 'mail.n.negated': '{name}: «{text}» – βάρδια που ΔΕΝ θέλει κάποιος δεν μπορεί να καρφιτσωθεί. Ορίστε τη χειροκίνητα.', 'mail.n.noDates': '{name}: χωρίς ημερομηνίες στο «{text}»', 'mail.n.noKw': '{name}: ημερομηνίες χωρίς βάρδια στο «{text}»', 'mail.n.otherMonth': '{name}: ημερομηνία άλλου μήνα στο «{text}» – παραλείφθηκε', 'mail.n.badDay': '{name}: η ημέρα {arg} δεν υπάρχει σε αυτόν τον μήνα', 'mail.n.conflict': '{name}: η ημέρα {arg} ζητήθηκε με δύο βάρδιες – κρατιέται η τελευταία', 'mail.n.cantWork': '{name}: «{text}» – δεν μπορεί να εργαστεί, οπότε καρφιτσώθηκε ρεπό. Αν αφορά μόνο μέρος της ημέρας, αλλάξτε το κελί χειροκίνητα.', 'lbl.W': 'Εργ.', 'g.wantWork': ' – θέλει να εργαστεί (τη βάρδια την επιλέγει το πρόγραμμα)', 'e.wantWork': 'θέλει να εργαστεί στις {d}', 'mail.alias': '«{arg}» είναι:', 'rules.nMin': '23-07 αν χρειαστεί τουλάχιστον', 'st.thin': 'Για να τηρηθούν όλοι οι κανόνες και τα αιτήματα, {n} νύχτες έχουν {m} άτομα: {days}.', 'st.thin1': 'Για να τηρηθούν όλοι οι κανόνες και τα αιτήματα, 1 νύχτα έχει {m} άτομα: {days}.', 'rules.atLeast': 'τουλάχιστον', 'rules.exactly': 'ακριβώς', 'rules.people': 'άτομα',
   'rules.maxRun': 'Μέγιστες συνεχόμενες εργάσιμες ημέρες', 'rules.maxWeek': 'Μέγιστες ημέρες ανά εβδομάδα (Δευ–Κυρ)',
   'rules.hint': 'Τηρούνται πάντα: τουλάχιστον 36 ώρες ξεκούρασης κάθε εβδομάδα, όχι 15-00 → 07-16, όχι 07-16 → 23-07 και όχι νυχτερινή → 07-16 ή 15-00 την επόμενη μέρα. Μετά από νυχτερινή υπάρχουν τουλάχιστον 2 πλήρεις ελεύθερες μέρες πριν από 07-16 (όχι «ψεύτικο» ρεπό). Η άδεια και η αναρρωτική (SL) μετρούν ως εργάσιμες ημέρες, όπως στο Excel. Οι ημέρες που κάποιος είναι εκτός ομάδας μειώνουν τον στόχο του κατά τις εργάσιμες ημέρες εκείνης της περιόδου.',
   'team.h': 'Άτομα', 'team.add': 'Προσθήκη ατόμου',
@@ -1306,7 +1333,12 @@ async function load(k) {
   return ls.get(k);
 }
 const pending = {}, writing = {};
+// roles: admins edit, viewers only look. The owner is always an admin (same e-mail as in the Firestore rules).
+const OWNER = 'dgeorgiev@betty.ca';
+let ROLE = 'admin', ME = '', access = { admins: [], viewers: [] };
+const isAdmin = () => ROLE === 'admin';
 function save(k, v) {
+  if (!isAdmin()) return;
   ls.set(k, v);
   if (!db) return;
   pending[k] = JSON.parse(JSON.stringify(v));
@@ -1431,6 +1463,7 @@ function render() {
 function renderStatus(extra) {
   const el = $('#status');
   if (busy) return;
+  if (!isAdmin()) { el.className = 'status info'; el.innerHTML = month.result ? tr('st.viewReady') : tr('st.viewNone'); return; }
   if (month.result && month.imported) { const pr = ENGINE.problems(cfg(), gridNow()); el.className = 'status info'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.imported') + (pr.length ? `<details style="margin-top:6px"><summary>${tr('st.diffs', { n: pr.length })}</summary><ul>${pr.map(p => '<li>' + esc(p) + '</li>').join('')}</ul></details>` : ''); return; }
   if (!month.result) { el.className = 'status info'; el.innerHTML = tr('st.start'); return; }
   const probs = ENGINE.problems(cfg(), gridNow());
@@ -1624,7 +1657,7 @@ function openPop(btn) {
 function closePop() { const p = $('#pop'); if (p) p.remove(); popFor = null; }
 document.addEventListener('click', e => {
   const c = e.target.closest('.cell');
-  if (c && !c.classList.contains('ro') && !busy) { e.stopPropagation(); openPop(c); return; }
+  if (c && !c.classList.contains('ro') && !busy && isAdmin()) { e.stopPropagation(); openPop(c); return; }
   if (!e.target.closest('#pop')) closePop();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
@@ -1791,11 +1824,46 @@ for (const [id, path] of [['covMWant', ['coverMWant']], ['covNMin', ['coverNMin'
 }
 
 // ---------- wiring ----------
+// ---------- access (who can see / edit) ----------
+const normEmail = e => String(e || '').trim().toLowerCase();
+function renderAccess() {
+  const box = (id, list) => {
+    const ul = $(id); if (!ul) return;
+    const all = list === 'admins' ? [OWNER].concat(access.admins.filter(e => e !== OWNER)) : access.viewers;
+    ul.innerHTML = all.length ? all.map(e => `<li><span title="${esc(e)}">${esc(e)}</span>${e === OWNER ? `<em>${tr('acc.owner')}</em>` : ''}${e === ME && e !== OWNER ? `<em>${tr('acc.you')}</em>` : ''}${e === OWNER ? '' : `<button data-rm="${esc(e)}" data-list="${list}" aria-label="${esc(tr('acc.rm', { e }))}" title="${esc(tr('acc.rm', { e }))}">✕</button>`}</li>`).join('') : `<li class="empty">${tr('acc.none')}</li>`;
+  };
+  box('#accAdmins', 'admins'); box('#accViewers', 'viewers');
+}
+async function saveAccess() {
+  try { await db.doc('access/roles').set({ admins: access.admins, viewers: access.viewers }); toast(tr('acc.saved')); }
+  catch (e) { toast(tr('acc.fail', { e: e.message || e.code })); }
+}
+for (const f of document.querySelectorAll('.accadd')) f.addEventListener('submit', ev => {
+  ev.preventDefault(); if (!isAdmin() || !db) return;
+  const inp = f.querySelector('input'), em = normEmail(inp.value);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast(tr('acc.bad')); return; }
+  const to = f.dataset.list, other = to === 'admins' ? 'viewers' : 'admins';
+  access[other] = access[other].filter(x => x !== em); // one role per person: adding moves them
+  if (em !== OWNER && !access[to].includes(em)) access[to].push(em);
+  inp.value = ''; renderAccess(); saveAccess();
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rm]'); if (!b || !isAdmin()) return;
+  const em = b.dataset.rm; if (!confirm(tr('acc.cRm', { e: em }))) return;
+  access[b.dataset.list] = access[b.dataset.list].filter(x => x !== em); renderAccess(); saveAccess();
+});
+function applyRole() {
+  document.documentElement.classList.toggle('ro-view', !isAdmin());
+  $('#roBadge').hidden = isAdmin(); $('#norm').disabled = !isAdmin();
+  if (!isAdmin()) { $('#pane-team').hidden = true; $('#pane-month').hidden = false; }
+}
+
 function tab(which) {
+  if (which === 'team' && !isAdmin()) which = 'month';
   for (const t of document.querySelectorAll('.opt')) t.setAttribute('aria-selected', t.dataset.tab === which);
   $('#coreIc').innerHTML = which === 'team' ? ICON_USR : ICON_CAL; $('#cap').textContent = which === 'team' ? tr('view.team') : tr('view.month'); $('#orb').classList.remove('open');
   $('#pane-month').hidden = which !== 'month'; $('#pane-team').hidden = which !== 'team';
-  if (which === 'team') renderTeam(); else render();
+  if (which === 'team') { renderTeam(); renderAccess(); } else render();
 }
 
 // ---------- month sphere ----------
@@ -1940,15 +2008,16 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
       const n = l.items.length; if (!n) continue;
       const off = Math.random(); // where the lane's evenly spaced train starts
       l.items.forEach((kind, i) => {
-        const im = document.createElement('img'); im.alt = '';
+        let im = document.createElement('img'), coin = null; im.alt = '';
         let w, h;
-        if (kind === 'logo') { w = h = Math.round(l.far ? rnd(9, 15) : rnd(22, 36)); im.src = LOGO; }
+        if (kind === 'logo') { w = h = Math.round(l.far ? rnd(9, 15) : rnd(22, 36)); im.src = LOGO; coin = document.createElement('span'); coin.className = 'coin'; coin.appendChild(im); }
         else { w = Math.round(l.far ? rnd(22, 32) : rnd(46, 70)); h = Math.round(w * 40 / 118); im.src = SEVENS_V[sv++ % SEVENS_V.length]; im.className = 'sev'; }
-        if (l.far) im.classList.add('far');
         im.width = w; im.height = h;
+        if (coin) { im.style.cssText = `--c:${rnd(1.6, 3.2).toFixed(2)}s;--cd:${(-rnd(0, 3)).toFixed(2)}s`; im = coin; } // the span floats, the logo inside spins
+        if (l.far) im.classList.add('far');
         const x = l.x + (l.w - w) / 2 + rnd(-1, 1) * Math.max(0, (l.w - (kind === 'logo' ? w : Math.hypot(w, h))) / 2 - 2); // stay inside the lane even while turning (a 7777 sweeps its diagonal)
         const phase = (off + (i + rnd(-.12, .12)) / n) % 1;
-        im.style.cssText = `--x:${x.toFixed(1)}px;--sway:0px;--r:${Math.round(rnd(-1, 1) * (kind === 'logo' ? 400 : 240))}deg;--t:${l.t.toFixed(1)}s;--dl:${(-phase * l.t).toFixed(2)}s;--o:${(l.far ? rnd(.08, .17) : rnd(.2, .38)).toFixed(2)};--dir:${l.dir}`;
+        im.style.cssText = `--x:${x.toFixed(1)}px;--sway:0px;--r:${kind === 'logo' ? 0 : Math.round(rnd(-1, 1) * 240)}deg;--t:${l.t.toFixed(1)}s;--dl:${(-phase * l.t).toFixed(2)}s;--o:${(l.far ? rnd(.08, .17) : rnd(.2, .38)).toFixed(2)};--dir:${l.dir}`;
         box.appendChild(im);
       });
     }
@@ -1990,9 +2059,9 @@ if (CAN_HOVER) document.querySelectorAll('.opt').forEach(t => {
 document.addEventListener('click', e => { if (!e.target.closest('#orb')) $('#orb').classList.remove('open'); });
 $('#prevM').addEventListener('click', () => { if (busy) return; M--; if (M < 1) { M = 12; Y--; } openMonth(); });
 $('#nextM').addEventListener('click', () => { if (busy) return; M++; if (M > 12) { M = 1; Y++; } openMonth(); });
-$('#gen').addEventListener('click', generate);
-$('#fix').addEventListener('click', () => repair());
-$('#grid').addEventListener('click', e => { const b = e.target.closest('.covfix'); if (!b || busy) return; repair({ s: b.dataset.s, d: +b.dataset.d - 1 }); });
+$('#gen').addEventListener('click', () => { if (isAdmin()) generate(); });
+$('#fix').addEventListener('click', () => { if (isAdmin()) repair(); });
+$('#grid').addEventListener('click', e => { const b = e.target.closest('.covfix'); if (!b || busy || !isAdmin()) return; repair({ s: b.dataset.s, d: +b.dataset.d - 1 }); });
 $('#export').addEventListener('click', doExport);
 $('#norm').addEventListener('change', e => { const v = parseInt(e.target.value, 10); month.norm = isNaN(v) ? null : v; saveMonth(); render(); });
 $('#normAuto').addEventListener('click', () => { month.norm = null; saveMonth(); render(); });
@@ -2110,8 +2179,17 @@ applyLang();
   auth.onAuthStateChanged(async u => {
     if (!u) { $('#app').hidden = true; $('#gate').hidden = false; return; }
     db = firebase.firestore();
-    try { await db.doc('sched/team').get(); }
-    catch (e) { await auth.signOut(); $('#gatemsg').textContent = tr('gate.noAccess', { email: u.email }); return; }
+    ME = normEmail(u.email);
+    let acc = null;
+    try { const s = await db.doc('access/roles').get(); acc = s.exists ? s.data() : null; } catch (e) { acc = null; }
+    if (acc) {
+      access = { admins: (acc.admins || []).map(normEmail), viewers: (acc.viewers || []).map(normEmail) };
+      ROLE = ME === OWNER || access.admins.includes(ME) ? 'admin' : access.viewers.includes(ME) ? 'viewer' : null;
+    } else ROLE = 'admin'; // no access list yet (or old Firestore rules): whoever can read the schedule is an admin, as before
+    let okRead = !!ROLE;
+    if (okRead) { try { await db.doc('sched/team').get(); } catch (e) { okRead = false; } }
+    if (!okRead) { await auth.signOut(); $('#gatemsg').textContent = tr('gate.noAccess', { email: u.email }); return; }
+    applyRole();
     $('#gate').hidden = true; $('#app').hidden = false;
     if (started) return; started = true;
     team = JSON.parse(JSON.stringify(DEF_TEAM));
