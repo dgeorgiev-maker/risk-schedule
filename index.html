@@ -199,8 +199,8 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 #floaties img{position:absolute;left:0;top:0;border-radius:50%;opacity:var(--o);animation:var(--dir) var(--t) linear var(--dl) infinite;will-change:transform}
 #floaties img.sev{border-radius:6px}
 #floaties img.far{filter:blur(.4px)}
-@keyframes floatDown{from{transform:translate(var(--x),-60px) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),calc(100vh + 60px)) rotate(var(--r))}}
-@keyframes floatUp{from{transform:translate(var(--x),calc(100vh + 60px)) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),-60px) rotate(var(--r))}}
+@keyframes floatDown{from{transform:translate(var(--x),-80px) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),calc(100vh + 80px)) rotate(var(--r))}}
+@keyframes floatUp{from{transform:translate(var(--x),calc(100vh + 80px)) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),-80px) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#floaties{display:none}}
 .myr button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;padding:0;font-size:12px}
 .mrow:has(.morb.open) .chev{visibility:hidden}
@@ -1914,18 +1914,47 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='118' height='40' viewBox='0 0 118 40'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#FFE680'/><stop offset='.5' stop-color='#E0A800'/><stop offset='1' stop-color='#8A5A00'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e6e6e6'/><stop offset='.5' stop-color='#ffffff'/><stop offset='1' stop-color='#e6e6e6'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.45'/><stop offset='.3' stop-color='#000' stop-opacity='0'/><stop offset='.7' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.45'/></linearGradient><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff5a4a'/><stop offset='1' stop-color='#b30000'/></linearGradient></defs><rect x='1' y='1' width='116' height='38' rx='8' fill='#1a0d00' stroke='url(#f)' stroke-width='3'/>${reels}</svg>`);
   };
   const SEVENS_V = [sevens(4.2, 0), sevens(5, .3), sevens(4.6, .6), sevens(5.6, .15)]; // a few timings so they don't all spin in sync
-  // two layers: small, faint and slow ones far behind, bigger and brighter ones in front, so the background looks full
-  const add = (src, w, h, cls, o, t, k, spin) => {
-    const im = document.createElement('img'); im.src = src; im.alt = ''; if (cls) im.className = cls;
-    im.width = w; im.height = h;
-    im.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--sway:${Math.round((Math.random() - .5) * 120)}px;--r:${Math.round((Math.random() - .5) * spin)}deg;--t:${t.toFixed(1)}s;--dl:${(-Math.random() * t).toFixed(1)}s;--o:${o.toFixed(2)};--dir:${k % 2 ? 'floatUp' : 'floatDown'}`;
-    box.appendChild(im);
-  };
+  // Lanes: the screen is cut into vertical lanes, alternating big (near) and small (far) ones, and falling / rising.
+  // Every item keeps to its own lane and all items in a lane move at the same speed, evenly spaced, so nothing ever touches.
   const rnd = (a, b) => a + Math.random() * (b - a);
-  for (let k = 0; k < 28; k++) { const sz = Math.round(rnd(8, 14)); add(LOGO, sz, sz, 'far', rnd(.08, .16), rnd(38, 60), k, 360); } // far logos
-  for (let k = 0; k < 28; k++) { const w = Math.round(rnd(20, 30)); add(SEVENS_V[k % SEVENS_V.length], w, Math.round(w * 40 / 118), 'sev far', rnd(.1, .18), rnd(40, 64), k + 1, 240); } // far 7777
-  for (let k = 0; k < 32; k++) { const sz = Math.round(rnd(20, 36)); add(LOGO, sz, sz, '', rnd(.18, .34), rnd(22, 40), k, 540); } // near logos, a bit bigger than before
-  for (let k = 0; k < 32; k++) { const w = Math.round(rnd(44, 70)); add(SEVENS_V[k % SEVENS_V.length], w, Math.round(w * 40 / 118), 'sev', rnd(.2, .38), rnd(24, 44), k + 1, 360); } // near 7777, a bit bigger
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function build() {
+    box.textContent = '';
+    const W = window.innerWidth, H = window.innerHeight, NEAR = 78, FAR = 36, pair = NEAR + FAR;
+    const pairs = Math.max(3, Math.floor(W / pair)), pad = (W - pairs * pair) / 2;
+    const lanes = [];
+    for (let i = 0; i < pairs; i++) {
+      lanes.push({ x: pad + i * pair, w: NEAR, far: false, dir: i % 2 ? 'floatUp' : 'floatDown', t: rnd(26, 42), items: [] });
+      lanes.push({ x: pad + i * pair + NEAR, w: FAR, far: true, dir: i % 2 ? 'floatDown' : 'floatUp', t: rnd(44, 66), items: [] });
+    }
+    const L = H + 160; // travel length of one pass
+    const capNear = Math.max(1, Math.floor(L / 110)), capFar = Math.max(1, Math.floor(L / 60));
+    // what to place: big logos and 7777s in near lanes, small ones in far lanes
+    const near = shuffle([...Array(32)].map(() => 'logo').concat([...Array(32)].map(() => 'sev')));
+    const far = shuffle([...Array(28)].map(() => 'logo').concat([...Array(28)].map(() => 'sev')));
+    const nearL = shuffle(lanes.filter(l => !l.far)), farL = shuffle(lanes.filter(l => l.far));
+    const deal = (list, ls, cap) => { let k = 0; for (const it of list) { for (let tries = 0; tries < ls.length; tries++) { const l = ls[k++ % ls.length]; if (l.items.length < cap) { l.items.push(it); break; } } } };
+    deal(near, nearL, capNear); deal(far, farL, capFar);
+    let sv = 0;
+    for (const l of lanes) {
+      const n = l.items.length; if (!n) continue;
+      const off = Math.random(); // where the lane's evenly spaced train starts
+      l.items.forEach((kind, i) => {
+        const im = document.createElement('img'); im.alt = '';
+        let w, h;
+        if (kind === 'logo') { w = h = Math.round(l.far ? rnd(9, 15) : rnd(22, 36)); im.src = LOGO; }
+        else { w = Math.round(l.far ? rnd(22, 32) : rnd(46, 70)); h = Math.round(w * 40 / 118); im.src = SEVENS_V[sv++ % SEVENS_V.length]; im.className = 'sev'; }
+        if (l.far) im.classList.add('far');
+        im.width = w; im.height = h;
+        const x = l.x + (l.w - w) / 2 + rnd(-1, 1) * Math.max(0, (l.w - (kind === 'logo' ? w : Math.hypot(w, h))) / 2 - 2); // stay inside the lane even while turning (a 7777 sweeps its diagonal)
+        const phase = (off + (i + rnd(-.12, .12)) / n) % 1;
+        im.style.cssText = `--x:${x.toFixed(1)}px;--sway:0px;--r:${Math.round(rnd(-1, 1) * (kind === 'logo' ? 400 : 240))}deg;--t:${l.t.toFixed(1)}s;--dl:${(-phase * l.t).toFixed(2)}s;--o:${(l.far ? rnd(.08, .17) : rnd(.2, .38)).toFixed(2)};--dir:${l.dir}`;
+        box.appendChild(im);
+      });
+    }
+  }
+  build();
+  let rT = 0, lastW = window.innerWidth; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; build(); } }, 300); });
   document.body.prepend(box);
 })();
 function applySkin(k) {
