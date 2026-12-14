@@ -198,6 +198,7 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 #floaties{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #floaties img{position:absolute;left:0;top:0;border-radius:50%;opacity:var(--o);animation:var(--dir) var(--t) linear var(--dl) infinite;will-change:transform}
 #floaties img.sev{border-radius:6px}
+#floaties img.far{filter:blur(.4px)}
 @keyframes floatDown{from{transform:translate(var(--x),-60px) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),calc(100vh + 60px)) rotate(var(--r))}}
 @keyframes floatUp{from{transform:translate(var(--x),calc(100vh + 60px)) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),-60px) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#floaties{display:none}}
@@ -1898,13 +1899,6 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
 // little Betty logos drifting behind the page: half fall from the top, half rise from the bottom
 (function floaties() {
   const box = document.createElement('div'); box.id = 'floaties'; box.setAttribute('aria-hidden', 'true');
-  for (let k = 0; k < 32; k++) {
-    const im = document.createElement('img'); im.src = LOGO; im.alt = '';
-    const sz = 14 + Math.round(Math.random() * 16), t = 22 + Math.random() * 20;
-    im.width = im.height = sz;
-    im.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--sway:${Math.round((Math.random() - .5) * 120)}px;--r:${Math.round((Math.random() - .5) * 540)}deg;--t:${t.toFixed(1)}s;--dl:${(-Math.random() * t).toFixed(1)}s;--o:${(.14 + Math.random() * .18).toFixed(2)};--dir:${k % 2 ? 'floatUp' : 'floatDown'}`;
-    box.appendChild(im);
-  }
   // plus 32 slot-machine "7777" jackpots floating the same way
   // each reel spins (7, ★, BAR, ♦, …), stops on a 7 one after another, holds the jackpot, then spins again
   const SYM = ['7', '★', 'BAR', '♦', '7', '★', '♦', 'BAR', '7'];
@@ -1920,13 +1914,18 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='118' height='40' viewBox='0 0 118 40'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#FFE680'/><stop offset='.5' stop-color='#E0A800'/><stop offset='1' stop-color='#8A5A00'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#e6e6e6'/><stop offset='.5' stop-color='#ffffff'/><stop offset='1' stop-color='#e6e6e6'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.45'/><stop offset='.3' stop-color='#000' stop-opacity='0'/><stop offset='.7' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.45'/></linearGradient><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff5a4a'/><stop offset='1' stop-color='#b30000'/></linearGradient></defs><rect x='1' y='1' width='116' height='38' rx='8' fill='#1a0d00' stroke='url(#f)' stroke-width='3'/>${reels}</svg>`);
   };
   const SEVENS_V = [sevens(4.2, 0), sevens(5, .3), sevens(4.6, .6), sevens(5.6, .15)]; // a few timings so they don't all spin in sync
-  for (let k = 0; k < 32; k++) {
-    const im = document.createElement('img'); im.src = SEVENS_V[k % SEVENS_V.length]; im.alt = ''; im.className = 'sev';
-    const w = 34 + Math.round(Math.random() * 22), t = 24 + Math.random() * 22;
-    im.width = w; im.height = Math.round(w * 40 / 118);
-    im.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--sway:${Math.round((Math.random() - .5) * 120)}px;--r:${Math.round((Math.random() - .5) * 360)}deg;--t:${t.toFixed(1)}s;--dl:${(-Math.random() * t).toFixed(1)}s;--o:${(.18 + Math.random() * .2).toFixed(2)};--dir:${k % 2 ? 'floatDown' : 'floatUp'}`;
+  // two layers: small, faint and slow ones far behind, bigger and brighter ones in front, so the background looks full
+  const add = (src, w, h, cls, o, t, k, spin) => {
+    const im = document.createElement('img'); im.src = src; im.alt = ''; if (cls) im.className = cls;
+    im.width = w; im.height = h;
+    im.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--sway:${Math.round((Math.random() - .5) * 120)}px;--r:${Math.round((Math.random() - .5) * spin)}deg;--t:${t.toFixed(1)}s;--dl:${(-Math.random() * t).toFixed(1)}s;--o:${o.toFixed(2)};--dir:${k % 2 ? 'floatUp' : 'floatDown'}`;
     box.appendChild(im);
-  }
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (let k = 0; k < 28; k++) { const sz = Math.round(rnd(8, 14)); add(LOGO, sz, sz, 'far', rnd(.08, .16), rnd(38, 60), k, 360); } // far logos
+  for (let k = 0; k < 28; k++) { const w = Math.round(rnd(20, 30)); add(SEVENS_V[k % SEVENS_V.length], w, Math.round(w * 40 / 118), 'sev far', rnd(.1, .18), rnd(40, 64), k + 1, 240); } // far 7777
+  for (let k = 0; k < 32; k++) { const sz = Math.round(rnd(20, 36)); add(LOGO, sz, sz, '', rnd(.18, .34), rnd(22, 40), k, 540); } // near logos, a bit bigger than before
+  for (let k = 0; k < 32; k++) { const w = Math.round(rnd(44, 70)); add(SEVENS_V[k % SEVENS_V.length], w, Math.round(w * 40 / 118), 'sev', rnd(.2, .38), rnd(24, 44), k + 1, 360); } // near 7777, a bit bigger
   document.body.prepend(box);
 })();
 function applySkin(k) {
