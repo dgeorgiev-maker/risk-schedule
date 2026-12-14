@@ -1797,8 +1797,10 @@ if (CAN_HOVER) {
   $('#morb').addEventListener('mouseenter', () => { clearTimeout(ringLeaveT); if (busy || $('#morb').classList.contains('open')) return; hoverOpenedAt = Date.now(); openRing(); });
   $('#morb').addEventListener('mouseleave', () => { clearTimeout(ringLeaveT); ringLeaveT = setTimeout(() => { if ($('#morb').classList.contains('open')) closeRing(); }, 250); });
 }
-$('#pyr').addEventListener('click', e => { e.stopPropagation(); VY--; placeRing(); markDone(VY); });
-$('#nyr').addEventListener('click', e => { e.stopPropagation(); VY++; placeRing(); markDone(VY); });
+// the year arrows move the sphere too: same month, new year, and that month opens right away
+function shiftYear(k) { if (busy) return; VY = Y + k; Y = VY; placeRing(); markDone(VY); openMonth(); }
+$('#pyr').addEventListener('click', e => { e.stopPropagation(); shiftYear(-1); });
+$('#nyr').addEventListener('click', e => { e.stopPropagation(); shiftYear(1); });
 document.addEventListener('click', e => { if (!e.target.closest('#morb') && $('#morb').classList.contains('open')) closeRing(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#morb').classList.contains('open')) closeRing(); });
 
