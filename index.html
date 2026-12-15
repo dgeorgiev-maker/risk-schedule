@@ -308,9 +308,9 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 :root[data-xmas] .gridbox{border-top:3px solid transparent;border-image:repeating-linear-gradient(135deg,#C8102E 0 10px,#F5F1E6 10px 20px,#1E7A4C 20px 30px,#F5F1E6 30px 40px) 3 0 0 0 / 3px 0 0 0;border-top-left-radius:14px;border-top-right-radius:14px}
 :root[data-xmas] .btn.primary{background:linear-gradient(180deg,#E8434F,#B50E28);border-color:#C8102E;color:#fff;box-shadow:0 0 0 1px rgba(255,201,0,.45),0 4px 14px rgba(200,16,46,.35)}
 :root[data-xmas] .mo.on{background:#C8102E;color:#fff;border-color:#FFC900}
-:root[data-xmas] .morb::after{content:"";position:absolute;width:58px;height:50px;left:50%;top:-30px;margin-left:-6px;transform:rotate(18deg);pointer-events:none;z-index:5;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 50'%3E%3Cpath d='M6 40 C10 22 22 6 40 6 C46 6 50 10 52 16 C46 13 40 16 36 24 C33 30 34 36 34 40 Z' fill='%23C8102E'/%3E%3Cpath d='M22 10 C30 6 40 5 46 9' stroke='%23E8434F' stroke-width='3' fill='none' stroke-linecap='round' opacity='.6'/%3E%3Crect x='2' y='37' width='38' height='10' rx='5' fill='%23F5F7FA'/%3E%3Ccircle cx='52' cy='18' r='5.5' fill='%23F5F7FA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-:root[data-xmas] .morb.open::after{display:none}
+.hat{display:none}
+:root[data-xmas] #mcore .globe .hat{display:block;position:absolute;width:60px;height:52px;left:50%;top:-34px;margin-left:-22px;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(2px) rotate(16deg);transform-origin:40% 85%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 50'%3E%3Cpath d='M6 40 C10 22 22 6 40 6 C46 6 50 10 52 16 C46 13 40 16 36 24 C33 30 34 36 34 40 Z' fill='%23C8102E'/%3E%3Cpath d='M22 10 C30 6 40 5 46 9' stroke='%23E8434F' stroke-width='3' fill='none' stroke-linecap='round' opacity='.6'/%3E%3Crect x='2' y='37' width='38' height='10' rx='5' fill='%23F5F7FA'/%3E%3Ccircle cx='52' cy='18' r='5.5' fill='%23F5F7FA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+:root[data-xmas] #mcore .globe .hat.back{transform:rotateY(180deg) translateZ(2px) rotate(16deg)}
 </style>
 </head>
 <body>
@@ -345,7 +345,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
         <div class="morb" id="morb">
           <i class="aura" aria-hidden="true"></i>
           <div class="mring" id="mring"></div>
-          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><i class="globe" aria-hidden="true"></i><b id="mname">…</b><span id="myear"></span></button>
+          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><i class="globe" aria-hidden="true"><i class="hat"></i><i class="hat back"></i></i><b id="mname">…</b><span id="myear"></span></button>
         </div>
         <button class="chev" id="nextM" aria-label="Следващ месец" data-i18n-attr="aria-label:nav.nextM">›</button>
       </div>
