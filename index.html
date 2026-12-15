@@ -221,7 +221,6 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 @keyframes floatUp{from{transform:translate(var(--x),calc(100vh + 80px)) rotate(0)}to{transform:translate(calc(var(--x) + var(--sway)),-80px) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#floaties{display:none}}
 .myr button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;padding:0;font-size:12px}
-.mrow:has(.morb.open) .chev{visibility:hidden}
 .vgroup{margin-top:14px}
 @media (max-width:700px){.spheres{gap:28px}}
 @media (prefers-reduced-motion:reduce){.mo,.mcore{transition:none}#mcore .globe{animation:none}}
@@ -275,7 +274,9 @@ table.g thead th.prevc{font-size:clamp(9.5px,.55vw,12px)}
 td.sum{padding:0 2px;font-size:clamp(12px,.72vw,15px)}
 tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 /* month arrows sit under the month sphere, clear of the month ring */
-.mrow{display:grid;grid-template-columns:auto auto;grid-template-areas:"orb orb" "prev next";justify-content:center;column-gap:14px;row-gap:12px}
+.mrow{display:grid;grid-template-columns:auto auto;grid-template-areas:"orb orb" "prev next";justify-content:center;column-gap:10px;row-gap:6px}
+.mrow .chev{position:relative;z-index:45}
+.mo{width:68px;margin-left:-34px;white-space:nowrap;padding:0}.mo small{font-size:10px;opacity:.7}
 .mrow .morb{grid-area:orb}
 #prevM{grid-area:prev;justify-self:end}
 #nextM{grid-area:next;justify-self:start}
@@ -1907,17 +1908,24 @@ let VY = null; const doneCache = {};
   const ring = $('#mring');
   for (let i = 0; i < 12; i++) { const n = SHORT[i];
     const b = document.createElement('button'); b.className = 'mo'; b.textContent = n; b.dataset.m = i + 1; b.setAttribute('aria-label', MONTHS[i]);
-    b.addEventListener('click', e => { e.stopPropagation(); if (busy) return; Y = VY; M = i + 1; closeRing(); openMonth(); });
+    b.addEventListener('click', e => { e.stopPropagation(); if (busy) return; Y = ringYear(i + 1); M = i + 1; closeRing(); openMonth(); });
     ring.appendChild(b);
   }
 })();
+function ringYear(m) { // the ring shows the 6 months after the open month and the 5 before it, so Jan seen from Dec is next year
+  const off = (m - M + 12) % 12;
+  return off <= 6 ? Y + (m < M ? 1 : 0) : Y - (m > M ? 1 : 0);
+}
 function placeRing() {
   const open = $('#morb').classList.contains('open');
   document.querySelectorAll('.mo').forEach((b, i) => {
     const a = (i / 12) * 2 * Math.PI - Math.PI / 2 + spinA, r = 118;
     b.style.transform = open ? `translate(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r).toFixed(1)}px) scale(1)` : 'translate(0,0) scale(.4)';
-    b.classList.toggle('on', VY === Y && +b.dataset.m === M);
-    b.classList.toggle('done', !!doneCache[VY + '-' + (i + 1)]);
+    const yy = ringYear(i + 1);
+    b.innerHTML = SHORT[i] + (yy !== Y ? ` <small>'${String(yy).slice(2)}</small>` : '');
+    b.setAttribute('aria-label', MONTHS[i] + ' ' + yy);
+    b.classList.toggle('on', +b.dataset.m === M);
+    b.classList.toggle('done', !!doneCache[yy + '-' + (i + 1)]);
   });
 }
 async function markDone(y) {
@@ -1926,7 +1934,7 @@ async function markDone(y) {
     const k = y + '-' + (i + 1); if (k in doneCache) return;
     const d = await load(key(y, i + 1)); doneCache[k] = !!(d && d.result);
   }));
-  if (VY === y) placeRing();
+  placeRing();
 }
 // months orbit slowly around the sphere while the ring is open; they stop while the mouse is on a month so it is easy to click
 let spinA = 0, spinRaf = 0, spinT0 = 0, spinWait = 0, spinHold = false;
@@ -1942,7 +1950,7 @@ $('#mring').addEventListener('mouseover', e => { if (e.target.closest('.mo')) sp
 $('#mring').addEventListener('mouseout', e => { if (e.target.closest('.mo')) spinHold = false; });
 $('#mring').addEventListener('focusin', () => spinHold = true);
 $('#mring').addEventListener('focusout', () => spinHold = false);
-function openRing() { VY = Y; spinA = 0; spinHold = false; $('#morb').classList.add('open'); placeRing(); markDone(VY); startSpin(); }
+function openRing() { VY = Y; spinA = 0; spinHold = false; $('#morb').classList.add('open'); placeRing(); markDone(Y - 1); markDone(Y); markDone(Y + 1); startSpin(); }
 function closeRing() { stopSpin(); $('#morb').classList.remove('open'); placeRing(); }
 const CAN_HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let hoverOpenedAt = 0, ringLeaveT = null;
@@ -1951,7 +1959,12 @@ if (CAN_HOVER) {
   $('#morb').addEventListener('mouseenter', () => { clearTimeout(ringLeaveT); if (busy || $('#morb').classList.contains('open')) return; hoverOpenedAt = Date.now(); openRing(); });
   $('#morb').addEventListener('mouseleave', () => { clearTimeout(ringLeaveT); ringLeaveT = setTimeout(() => { if ($('#morb').classList.contains('open')) closeRing(); }, 250); });
 }
-document.addEventListener('click', e => { if (!e.target.closest('#morb') && $('#morb').classList.contains('open')) closeRing(); });
+document.addEventListener('click', e => { if (!e.target.closest('#morb, .mrow .chev') && $('#morb').classList.contains('open')) closeRing(); });
+document.querySelectorAll('.mrow .chev').forEach(c => {
+  c.addEventListener('mouseenter', () => clearTimeout(ringLeaveT));
+  c.addEventListener('mouseleave', () => { if (!CAN_HOVER) return; clearTimeout(ringLeaveT); ringLeaveT = setTimeout(() => { if ($('#morb').classList.contains('open') && !$('#morb').matches(':hover')) closeRing(); }, 250); });
+  c.addEventListener('click', () => setTimeout(() => { if ($('#morb').classList.contains('open')) { VY = Y; placeRing(); markDone(Y - 1); markDone(Y); markDone(Y + 1); } }));
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#morb').classList.contains('open')) closeRing(); });
 
 // ---------- themes ----------
