@@ -323,6 +323,9 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 :root[data-xmas] #mcore .globe .hl{position:absolute;inset:0;transform:translateZ(var(--z));filter:brightness(var(--b));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 50'%3E%3Cpath d='M6 40 C10 22 22 6 40 6 C46 6 50 10 52 16 C46 13 40 16 36 24 C33 30 34 36 34 40 Z' fill='%23C8102E'/%3E%3Cpath d='M22 10 C30 6 40 5 46 9' stroke='%23E8434F' stroke-width='3' fill='none' stroke-linecap='round' opacity='.6'/%3E%3Crect x='2' y='37' width='38' height='10' rx='5' fill='%23F5F7FA'/%3E%3Ccircle cx='52' cy='18' r='5.5' fill='%23F5F7FA'/%3E%3C/svg%3E") no-repeat center/contain;}
 :root[data-xmas] #mcore .globe .hl:first-child,:root[data-xmas] #mcore .globe .hl:last-child{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 @media (prefers-reduced-motion:reduce){:root[data-skin="betty"] #mcore .globe,:root[data-skin="betty"] #mcore .globe::before,:root[data-skin="betty"] #mcore .globe::after{animation:none}}
+.hatcv{display:none}
+:root[data-xmas] .hatcv{display:block;position:absolute;left:-37px;top:-74px;width:170px;height:140px;pointer-events:none;z-index:3}
+:root[data-xmas] .morb.open .hatcv{z-index:3}
 </style>
 </head>
 <body>
@@ -357,7 +360,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
         <div class="morb" id="morb">
           <i class="aura" aria-hidden="true"></i>
           <div class="mring" id="mring"></div>
-          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><i class="globe" aria-hidden="true"><i class="rim" style="--z:-4.4px"></i><i class="rim" style="--z:-4px"></i><i class="rim" style="--z:-3.6px"></i><i class="rim" style="--z:-3.2px"></i><i class="rim" style="--z:-2.8px"></i><i class="rim" style="--z:-2.4px"></i><i class="rim" style="--z:-2px"></i><i class="rim" style="--z:-1.6px"></i><i class="rim" style="--z:-1.2px"></i><i class="rim" style="--z:-0.8px"></i><i class="rim" style="--z:-0.4px"></i><i class="rim" style="--z:0px"></i><i class="rim" style="--z:0.4px"></i><i class="rim" style="--z:0.8px"></i><i class="rim" style="--z:1.2px"></i><i class="rim" style="--z:1.6px"></i><i class="rim" style="--z:2px"></i><i class="rim" style="--z:2.4px"></i><i class="rim" style="--z:2.8px"></i><i class="rim" style="--z:3.2px"></i><i class="rim" style="--z:3.6px"></i><i class="rim" style="--z:4px"></i><i class="rim" style="--z:4.4px"></i><i class="hat3d"><i class="hg"><i class="hl" style="--z:-4px;--b:1"></i><i class="hl" style="--z:-3px;--b:0.55"></i><i class="hl" style="--z:-2px;--b:0.5"></i><i class="hl" style="--z:-1px;--b:0.48"></i><i class="hl" style="--z:0px;--b:0.48"></i><i class="hl" style="--z:1px;--b:0.48"></i><i class="hl" style="--z:2px;--b:0.5"></i><i class="hl" style="--z:3px;--b:0.55"></i><i class="hl" style="--z:4px;--b:1"></i></i><i class="hg side"><i class="hl" style="--z:-4px;--b:1"></i><i class="hl" style="--z:-3px;--b:0.55"></i><i class="hl" style="--z:-2px;--b:0.5"></i><i class="hl" style="--z:-1px;--b:0.48"></i><i class="hl" style="--z:0px;--b:0.48"></i><i class="hl" style="--z:1px;--b:0.48"></i><i class="hl" style="--z:2px;--b:0.5"></i><i class="hl" style="--z:3px;--b:0.55"></i><i class="hl" style="--z:4px;--b:1"></i></i></i></i><b id="mname">…</b><span id="myear"></span></button>
+          <button class="mcore sphere" id="mcore" aria-label="Избери месец" data-i18n-attr="aria-label:nav.pickM" aria-haspopup="true"><i class="globe" aria-hidden="true"><i class="rim" style="--z:-4.4px"></i><i class="rim" style="--z:-4px"></i><i class="rim" style="--z:-3.6px"></i><i class="rim" style="--z:-3.2px"></i><i class="rim" style="--z:-2.8px"></i><i class="rim" style="--z:-2.4px"></i><i class="rim" style="--z:-2px"></i><i class="rim" style="--z:-1.6px"></i><i class="rim" style="--z:-1.2px"></i><i class="rim" style="--z:-0.8px"></i><i class="rim" style="--z:-0.4px"></i><i class="rim" style="--z:0px"></i><i class="rim" style="--z:0.4px"></i><i class="rim" style="--z:0.8px"></i><i class="rim" style="--z:1.2px"></i><i class="rim" style="--z:1.6px"></i><i class="rim" style="--z:2px"></i><i class="rim" style="--z:2.4px"></i><i class="rim" style="--z:2.8px"></i><i class="rim" style="--z:3.2px"></i><i class="rim" style="--z:3.6px"></i><i class="rim" style="--z:4px"></i><i class="rim" style="--z:4.4px"></i></i><b id="mname">…</b><span id="myear"></span></button>
         </div>
         <button class="chev" id="nextM" aria-label="Следващ месец" data-i18n-attr="aria-label:nav.nextM">›</button>
       </div>
@@ -2139,6 +2142,91 @@ $('#skinBtn').addEventListener('click', e => {
   m.querySelector('button').focus();
 });
 document.addEventListener('click', e => { const m = document.querySelector('.skinmenu'); if (m && !m.contains(e.target)) m.remove(); });
+// Betty Christmas: a smooth 3D Santa hat drawn every frame and turned with the coin's own spin
+(function santaHat() {
+  const core = document.getElementById('mcore'); if (!core) return;
+  const cv = document.createElement('canvas'); cv.className = 'hatcv'; cv.setAttribute('aria-hidden', 'true'); core.appendChild(cv);
+  const g = cv.getContext('2d');
+  const CW = 170, CH = 140, OX = 85, OY = 122; // canvas size; coin centre sits at (OX, OY) inside it
+  const DPR = Math.min(2, devicePixelRatio || 1); cv.width = CW * DPR; cv.height = CH * DPR;
+  const P = 320, TILT = -8 * Math.PI / 180;
+  const v = (x, y, z) => [x, y, z], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  // hat model in coin space (px, y down, coin centre at 0,0, coin top edge at y=-48)
+  const B0 = v(3, -47, 0), B1 = v(9, -90, 0), B2 = v(38, -66, 0);
+  const spine = t => add(add(mul(B0, (1 - t) * (1 - t)), mul(B1, 2 * t * (1 - t))), mul(B2, t * t));
+  const tang = t => norm(add(mul(add(B1, mul(B0, -1)), 2 * (1 - t)), mul(add(B2, mul(B1, -1)), 2 * t)));
+  const RINGS = 34, SEG = 44, cone = [];
+  for (let i = 0; i <= RINGS; i++) {
+    const t = i / RINGS * .97, c = spine(t), T = tang(t);
+    const N = norm(cross(T, [0, 0, 1])), Bn = norm(cross(T, N));
+    const r = 19 * Math.pow(1 - t, .85) + 1.2, ring = [];
+    for (let k = 0; k < SEG; k++) { const a = k / SEG * 2 * Math.PI; ring.push(add(c, add(mul(N, Math.cos(a) * r), mul(Bn, Math.sin(a) * r)))); }
+    cone.push(ring);
+  }
+  const brim = [], BR = 20.5, br = 5.2, BU = 52, BV = 14;
+  for (let i = 0; i < BU; i++) { const u = i / BU * 2 * Math.PI, row = [];
+    for (let j = 0; j < BV; j++) { const w = j / BV * 2 * Math.PI; row.push(v(B0[0] + Math.cos(u) * (BR + br * Math.cos(w)), B0[1] + 1.5 - br * Math.sin(w) * .9, Math.sin(u) * (BR + br * Math.cos(w)))); }
+    brim.push(row); }
+  const pom = spine(1), POMR = 6.5;
+  const FUR = Array.from({ length: BU * BV }, (_, i) => .9 + .1 * ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1);
+  const L = norm([-.45, -.75, .55]);
+  function proj(p, cs, sn) {
+    const x1 = p[0] * cs + p[2] * sn, z1 = -p[0] * sn + p[2] * cs;
+    const y2 = p[1] * Math.cos(TILT) - z1 * Math.sin(TILT), z2 = p[1] * Math.sin(TILT) + z1 * Math.cos(TILT);
+    const k = P / (P - z2); return [OX + x1 * k, OY + y2 * k, z2, x1, y2];
+  }
+  function quad(list, a, b, c, d, col, spec) {
+    const e1 = [b[3] - a[3], b[4] - a[4], b[2] - a[2]], e2 = [d[3] - a[3], d[4] - a[4], d[2] - a[2]];
+    let n = norm(cross(e1, e2));
+    // view direction from the face toward the eye
+    const cx = (a[3] + c[3]) / 2, cy = (a[4] + c[4]) / 2, cz = (a[2] + c[2]) / 2;
+    const vd = norm([-cx, -cy, P - cz]);
+    if (n[0] * vd[0] + n[1] * vd[1] + n[2] * vd[2] < 0) return; // facing away
+    list.push({ z: (a[2] + b[2] + c[2] + d[2]) / 4, p: [a, b, c, d], n, col, spec, vd });
+  }
+  function shade(f) {
+    const n = f.n, dif = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+    const h = norm([L[0] + f.vd[0], L[1] + f.vd[1], L[2] + f.vd[2]]), sp = Math.pow(Math.max(0, n[0] * h[0] + n[1] * h[1] + n[2] * h[2]), 28) * f.spec;
+    const k = .34 + .72 * Math.pow(dif, .8), c = f.col;
+    return `rgb(${Math.min(255, c[0] * k + 255 * sp) | 0},${Math.min(255, c[1] * k + 255 * sp) | 0},${Math.min(255, c[2] * k + 255 * sp) | 0})`;
+  }
+  let raf = 0, anim = null;
+  function angle() {
+    if (!anim || anim.playState === 'idle') anim = (core.querySelector('.globe').getAnimations() || []).find(a => a.animationName === 'coin') || null;
+    if (!anim || anim.currentTime == null) return 0;
+    return ((anim.currentTime % 4500) / 4500) * 2 * Math.PI;
+  }
+  function draw() {
+    const th = angle(), cs = Math.cos(th), sn = Math.sin(th), faces = [];
+    const C = cone.map(r => r.map(p => proj(p, cs, sn)));
+    for (let i = 0; i < RINGS; i++) for (let k = 0; k < SEG; k++) { const k2 = (k + 1) % SEG; quad(faces, C[i][k], C[i][k2], C[i + 1][k2], C[i + 1][k], [205, 22, 44], .35); }
+    const R = brim.map(r => r.map(p => proj(p, cs, sn)));
+    for (let i = 0; i < BU; i++) for (let j = 0; j < BV; j++) { const i2 = (i + 1) % BU, j2 = (j + 1) % BV, f = FUR[i * BV + j]; quad(faces, R[i][j], R[i2][j], R[i2][j2], R[i][j2], [246 * f, 248 * f, 252 * f], .1); }
+    faces.sort((a, b) => a.z - b.z);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, CW, CH);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2;
+    // soft contact shadow on the coin edge
+    g.restore();
+    const pp = proj(pom, cs, sn);
+    let pomDrawn = false;
+    const drawPom = () => { const k = P / (P - pp[2]), r = POMR * k, gr = g.createRadialGradient(pp[0] - r * .35, pp[1] - r * .4, r * .1, pp[0], pp[1], r);
+      gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.7, '#E9EEF5'); gr.addColorStop(1, '#AEB7C6'); g.fillStyle = gr; g.beginPath(); g.arc(pp[0], pp[1], r, 0, 6.2832); g.fill(); pomDrawn = true; };
+    for (const f of faces) {
+      if (!pomDrawn && f.z > pp[2]) drawPom();
+      const q = f.p, col = shade(f); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = .9; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.lineTo(q[2][0], q[2][1]); g.lineTo(q[3][0], q[3][1]); g.closePath(); g.fill(); g.stroke();
+    }
+    if (!pomDrawn) drawPom();
+  }
+  const on = () => document.documentElement.hasAttribute('data-xmas');
+  function loop() { if (!on() || document.hidden) { raf = 0; g.clearRect(0, 0, cv.width, cv.height); return; } draw(); raf = requestAnimationFrame(loop); }
+  function kick() { if (!raf && on() && !document.hidden) raf = requestAnimationFrame(loop); }
+  new MutationObserver(() => { anim = null; kick(); if (!on()) g.clearRect(0, 0, cv.width, cv.height); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-xmas', 'data-skin'] });
+  document.addEventListener('visibilitychange', kick);
+  kick();
+})();
 // Betty Christmas: snow falls after a few idle seconds and can pile up on the schedule and the buttons
 (function snow() {
   const IDLE_MS = 4500, MAXF = 170;
