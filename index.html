@@ -2284,25 +2284,57 @@ document.addEventListener('click', e => { const m = document.querySelector('.ski
   const rnd = (a, b) => a + Math.random() * (b - a);
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // ---------- where to go: the shift cells ----------
-  function cells() {
-    return [...document.querySelectorAll('#grid .cell')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < H; });
+  // ---------- the ground: only working-day cells (07-16, 15-00, 23-07); days off are gaps to jump over ----------
+  let MAP = null, mapT = 0;
+  const WORKC = el => !!el && (el.classList.contains('M') || el.classList.contains('A') || el.classList.contains('N'));
+  function readMap() {
+    const rows = [...document.querySelectorAll('#grid tr.ag')];
+    if (!rows.length || !rows[0].offsetParent) return null;
+    return rows.map(tr => [...tr.querySelectorAll('td[data-col]')].filter(td => !String(td.dataset.col).startsWith('p')).map(td => td.querySelector('.cell')));
   }
-  function cellPt(el) { const r = el.getBoundingClientRect(); return { x: r.left + scrollX + r.width / 2, y: r.bottom + scrollY - 3, el }; }
-  function randomTarget(near, maxD) {
-    const cs = cells();
-    if (cs.length) {
-      for (let k = 0; k < 12; k++) { const p = cellPt(cs[Math.floor(Math.random() * cs.length)]); if (!near || dist(p, near) < (maxD || 1e9)) return p; }
-      return cellPt(cs[Math.floor(Math.random() * cs.length)]);
+  function map() { const now = performance.now(); if (!MAP || now - mapT > 250 || (MAP[0] && MAP[0][0] && !MAP[0][0].isConnected)) { MAP = readMap(); mapT = now; } return MAP; }
+  const cellEl = p => { const m = map(); return (m && m[p.r] && m[p.r][p.c]) || null; };
+  const walkable = p => WORKC(cellEl(p));
+  function ptOf(o) {
+    if (!o) return null;
+    if (o.r === undefined) return o;
+    const el = cellEl(o); if (!el) return null;
+    const r = el.getBoundingClientRect(); return { x: r.left + scrollX + r.width / 2, y: r.bottom + scrollY - 3 };
+  }
+  function allWork() { const m = map(), out = []; if (m) m.forEach((row, r) => row.forEach((el, c) => { if (WORKC(el)) out.push({ r, c }); })); return out; }
+  function neighbors(p) {
+    const m = map(), out = [], row = m[p.r] || [];
+    for (const s of [-1, 1]) for (let k = 1; k <= 4; k++) { // along the row: walk to the next shift, or jump over 1-3 days off
+      const c = p.c + s * k; if (c < 0 || c >= row.length) break;
+      if (WORKC(row[c])) { out.push({ p: { r: p.r, c }, cost: k === 1 ? 1 : 1.4 + k * .55, jump: k > 1 }); break; }
     }
-    return { x: scrollX + rnd(W * .15, W * .85), y: scrollY + rnd(H * .45, H * .9) };
+    for (const dr of [-1, 1]) { const rr = p.r + dr; if (!m[rr]) continue; // rows above/below are the stairs
+      for (const dc of [0, -1, 1]) { const cc = p.c + dc; if (WORKC(m[rr][cc])) out.push({ p: { r: rr, c: cc }, cost: dc ? 2.3 : 1.9, jump: true }); } }
+    return out;
   }
-  function farTarget(from) { let best = null, bd = -1; for (let k = 0; k < 10; k++) { const p = randomTarget(); const d = dist(p, from); if (d > bd) { bd = d; best = p; } } return best; }
-  function cellNear(c) {
-    const x = c.x - scrollX + c.dir * 30, y = c.y - scrollY - 12;
-    const el = document.elementsFromPoint(x, y).find(e => e.classList && e.classList.contains('cell'));
-    return el || null;
+  function route(from, to) { // cheapest way over working days (the grid is small, so plain Dijkstra)
+    const key = p => p.r + ',' + p.c, best = new Map([[key(from), 0]]), prev = new Map(), open = [{ p: from, d: 0 }], done = new Set();
+    while (open.length) {
+      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].d < open[bi].d) bi = i;
+      const cur = open.splice(bi, 1)[0], k = key(cur.p); if (done.has(k)) continue; done.add(k);
+      if (cur.p.r === to.r && cur.p.c === to.c) { const out = []; let kk = k; while (prev.has(kk)) { const e = prev.get(kk); out.unshift(e.step); kk = e.from; } return out; }
+      for (const n of neighbors(cur.p)) { const nk = key(n.p), nd = cur.d + n.cost; if (nd < (best.has(nk) ? best.get(nk) : 1e9)) { best.set(nk, nd); prev.set(nk, { from: k, step: { to: n.p, jump: n.jump } }); open.push({ p: n.p, d: nd }); } }
+    }
+    return null;
   }
+  function pickCell(c, maxSteps, far) {
+    const all = allWork(); if (!all.length) return null;
+    let best = null, bd = -1;
+    for (let k = 0; k < 14; k++) {
+      const q = all[Math.floor(Math.random() * all.length)];
+      if (c.at && q.r === c.at.r && q.c === c.at.c) continue;
+      const d = c.at ? Math.abs(q.r - c.at.r) * 2 + Math.abs(q.c - c.at.c) : 0;
+      if (far) { if (d > bd) { bd = d; best = q; } } else if (!maxSteps || d <= maxSteps) return q;
+    }
+    return best || all[Math.floor(Math.random() * all.length)];
+  }
+  function nearestWork(pt) { let best = null, bd = 1e9; for (const q of allWork()) { const p = ptOf(q); const d = dist(p, pt); if (d < bd) { bd = d; best = q; } } return best; }
+  function bump(el) { if (!el) return; el.classList.remove('batted'); void el.offsetWidth; el.classList.add('batted'); }
 
   // ---------- drawing ----------
   let K = null;
@@ -2445,31 +2477,60 @@ document.addEventListener('click', e => { const m = document.querySelector('.ski
   // ---------- behaviour ----------
   const HOLD = 1.0;
   function setState(c, s, pose, t) { c.state = s; c.pose = pose || c.pose; c.t = t || 0; c.moving = 0; }
-  function walkTo(c, p, run) { c.target = p; setState(c, run ? 'run' : 'walk', run ? 'run' : 'walk'); }
-  function moveTo(c, p, spd, dt) {
-    const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
-    if (d < 2) { c.moving = 0; return true; }
-    const step = Math.min(d, spd * dt); c.x += dx / d * step; c.y += dy / d * step;
-    if (Math.abs(dx) > 1) c.dir = dx > 0 ? 1 : -1;
-    c.phase += step * (spd > 90 ? .17 : .22); c.moving = 1; return false;
-  }
   const other = c => cats.find(o => o !== c && !o.leaving);
-  const free = c => ['walk', 'idle'].includes(c.state) && !c.hover && !c.holding;
+  const free = c => ['idle', 'route'].includes(c.state) && !c.hover && !c.holding && !c.after;
+  // a trip over the cells: a list of steps, each a walk to the next shift or a jump (over days off / up or down a row)
+  function goCell(c, to, run, after) {
+    if (!c.at || !to) return false;
+    const steps = route(c.at, to); if (!steps) return false;
+    c.steps = steps; c.run = !!run; c.after = after || null; setState(c, 'route', run ? 'run' : 'walk'); nextStep(c); return true;
+  }
+  function leapTo(c, to, after) { // a single jump to a cell or to a point (the door)
+    c.steps = [{ to, jump: true, big: true }]; c.run = true; c.after = after || null; setState(c, 'route', 'crouch'); nextStep(c);
+  }
+  function nextStep(c) {
+    const s = c.steps.shift();
+    if (!s) { c.seg = null; const f = c.after; c.after = null; if (f) f(); else decide(c); return; }
+    const from = c.at || { x: c.x, y: c.y }, a = ptOf(from), b = ptOf(s.to);
+    if (!a || !b) { c.steps = []; c.seg = null; setState(c, 'idle', 'sit', 1); return; }
+    const d = dist(a, b);
+    c.dir = b.x > a.x + 1 ? 1 : b.x < a.x - 1 ? -1 : c.dir;
+    c.seg = { from, to: s.to, t: 0, jump: s.jump, dur: s.jump ? .34 + d / 650 : d / (c.run ? 150 : 46), h: s.jump ? 9 + Math.min(26, d * .16) + Math.max(0, a.y - b.y) * .55 : 0, prep: s.jump ? (c.run ? .1 : .28) : 0, land: 0 };
+  }
+  function stepRoute(c, dt) {
+    const s = c.seg; if (!s) return;
+    if (s.prep > 0) { s.prep -= dt; c.pose = 'crouch'; c.moving = 0; return; }
+    if (s.land > 0) { s.land -= dt; c.pose = 'crouch'; c.moving = 0; if (s.land <= 0) nextStep(c); return; }
+    const a = ptOf(s.from), b = ptOf(s.to); if (!a || !b) return;
+    const before = Math.min(1, s.t);
+    s.t += dt / s.dur; const t = Math.min(1, s.t);
+    c.x = a.x + (b.x - a.x) * t; c.y = a.y + (b.y - a.y) * t;
+    if (s.jump) { c.jump = Math.sin(Math.PI * t) * s.h; c.pose = 'leap'; c.moving = 0; }
+    else { c.pose = c.run ? 'run' : 'walk'; c.moving = 1; c.phase += dist(a, b) * (t - before) * (c.run ? .17 : .22); }
+    if (t >= 1) {
+      c.jump = 0;
+      if (s.to.r !== undefined) c.at = s.to; else c.at = null;
+      if (s.jump && s.to.r !== undefined) { bump(cellEl(s.to)); s.land = .12; } else nextStep(c);
+    }
+  }
   function decide(c) {
-    if (c.didIdle) { c.didIdle = false; walkTo(c, randomTarget(c, 320)); return; }
+    if (!c.at) { const q = nearestWork({ x: c.x, y: c.y }); if (q) { leapTo(c, q); return; } setState(c, 'idle', 'sit', 2); return; }
+    if (c.didIdle) { c.didIdle = false; if (goCell(c, pickCell(c, 9))) return; }
     c.didIdle = true;
     const o = other(c), r = Math.random();
-    if (o && free(o) && r < .2) { // chase / play
-      setState(c, 'chase', 'run'); setState(o, 'flee', 'run'); o.target = farTarget(o); o.partner = c; c.partner = o; return;
+    if (o && o.at && free(o) && r < .2) { // chase, then play paw to paw
+      const away = pickCell(o, 0, true);
+      if (away && goCell(o, away, true, () => setState(o, 'idle', 'sit', 4))) { setState(c, 'chase', 'run'); c.partner = o; o.partner = c; c.chaseT = 0; return; }
     }
-    if (o && free(o) && r < .3) { // cuddle up next to the other cat
-      setState(c, 'tocuddle', 'walk'); c.partner = o; setState(o, 'idle', 'sit', 9); return;
+    if (o && o.at && free(o) && r < .3) { // curl up next to the other cat
+      const spot = [{ r: o.at.r, c: o.at.c - 1 }, { r: o.at.r, c: o.at.c + 1 }].find(walkable);
+      if (spot && goCell(c, spot, false, () => { const s = rnd(7, 11); c.dir = o.at && o.at.c > c.at.c ? 1 : -1; setState(c, 'idle', 'sleep', s); if (!o.hover && o.state === 'idle') { o.dir = -c.dir; setState(o, 'idle', 'sleep', s); } })) { setState(o, 'idle', 'sit', 12); o.didIdle = true; return; }
     }
-    if (r < .48) setState(c, 'idle', 'sit', rnd(2, 4));
-    else if (r < .6) setState(c, 'idle', 'groom', rnd(2.5, 4));
-    else if (r < .72) setState(c, 'idle', Math.random() < .55 ? 'sleep' : 'loaf', rnd(5, 9));
-    else if (r < .88) { c.batEl = cellNear(c); setState(c, 'idle', 'bat', rnd(1.4, 2.4)); }
-    else { setState(c, 'pounce', 'crouch', .9); c.leapTo = randomTarget(c, 150); }
+    if (r < .46) setState(c, 'idle', 'sit', rnd(2, 4));
+    else if (r < .58) setState(c, 'idle', 'groom', rnd(2.5, 4));
+    else if (r < .7) setState(c, 'idle', Math.random() < .55 ? 'sleep' : 'loaf', rnd(5, 9));
+    else if (r < .86) { const m = map(); c.batEl = m && m[c.at.r] ? m[c.at.r][c.at.c + c.dir] || m[c.at.r][c.at.c - c.dir] : null; if (c.batEl && m[c.at.r][c.at.c - c.dir] === c.batEl) c.dir = -c.dir; setState(c, 'idle', 'bat', rnd(1.4, 2.4)); }
+    else { const q = pickCell(c, 4); if (!q || !goCell(c, q, true)) setState(c, 'idle', 'sit', 2); else { c.didIdle = true; } }
   }
   const pending = [];
   function spawn(kind) {
@@ -2478,8 +2539,7 @@ document.addEventListener('click', e => { const m = document.querySelector('.ski
     setTimeout(() => openDoor(1900), 250);
     setTimeout(() => {
       const d = doorPt();
-      const c = { kind, x: d.x, y: d.y, dir: 1, scale: .3, alpha: 1, phase: 0, age: rnd(0, 9), blink: 0, blinkT: rnd(2, 5), t: 0, moving: 0, pose: 'walk', state: 'emerge', hover: false, holding: false, holdT: 0, hearts: 0, didIdle: true };
-      c.target = randomTarget(); c.target.y = Math.max(c.target.y, d.y + 60);
+      const c = { kind, x: d.x, y: d.y, dir: 1, scale: .3, alpha: 1, phase: 0, age: rnd(0, 9), blink: 0, blinkT: rnd(2, 5), t: 0, moving: 0, pose: 'walk', state: 'emerge', hover: false, holding: false, holdT: 0, hearts: 0, didIdle: true, at: null };
       c.hb = document.createElement('div'); c.hb.className = 'cathit'; c.hb.title = tr('cats.hint');
       c.hb.addEventListener('pointerenter', () => { c.hover = true; });
       c.hb.addEventListener('pointerleave', () => { c.hover = false; });
@@ -2492,11 +2552,21 @@ document.addEventListener('click', e => { const m = document.querySelector('.ski
     }, 650);
   }
   function poke(c) {
-    if (c.leaving) return;
-    setState(c, 'startle', 'leap', 0); c.mark = 1;
+    if (c.leaving || c.state === 'emerge') return;
+    c.steps = []; c.seg = null; c.after = null;
+    setState(c, 'startle', 'leap', 0);
     fx.push({ k: '!', x: c.x, y: c.y - 52, t: 0, life: .8 });
   }
-  function goHome(c) { c.leaving = true; c.holding = false; c.hover = false; c.target = doorPt(); setState(c, 'home', 'run'); }
+  function goHome(c) {
+    c.leaving = true; c.holding = false; c.hover = false; c.steps = []; c.seg = null; c.after = null;
+    const d = doorPt();
+    const exit = () => { openDoor(1200); leapTo(c, doorPt(), () => { c.state = 'enter'; }); };
+    if (c.at) { // over the cells to the shift closest to the door, then one jump up to it
+      let best = null, bd = 1e9; for (const q of allWork()) { const p = ptOf(q); const dd = dist(p, d) + (q.r > 2 ? 400 : 0); if (dd < bd) { bd = dd; best = q; } }
+      if (best && (best.r === c.at.r && best.c === c.at.c ? (exit(), true) : goCell(c, best, true, exit))) { c.state = 'route'; return; }
+    }
+    exit();
+  }
   function remove(c) {
     c.hb.remove(); cats.splice(cats.indexOf(c), 1); syncBtn();
     if (!cats.length) setTimeout(() => { if (!cats.length) doorMode(false); }, 500);
@@ -2504,36 +2574,42 @@ document.addEventListener('click', e => { const m = document.querySelector('.ski
   function update(c, dt) {
     c.age += dt;
     c.blinkT -= dt; if (c.blinkT < 0) { c.blink = Math.min(1, c.blink + dt * 14); if (c.blink >= 1) c.blinkT = rnd(2.5, 6); } else c.blink = Math.max(0, c.blink - dt * 10);
-    if (c.holding) { c.holdT += dt; if (c.holdT >= HOLD) { goHome(c); } }
-    // petting with the cursor
-    if (c.hover && !c.leaving && !['startle', 'emerge'].includes(c.state)) { if (c.state !== 'petted') { if (c.partner && c.partner.partner === c) c.partner.partner = null; c.partner = null; setState(c, 'petted', 'pet'); } c.unpet = 0; }
-    c.jump = 0;
+    if (c.holding) { c.holdT += dt; if (c.holdT >= HOLD) goHome(c); }
+    const mid = c.seg && (c.seg.t > 0 && c.seg.t < 1); // never stop in the middle of a jump
+    if (c.hover && !c.leaving && !mid && !['startle', 'emerge', 'enter'].includes(c.state) && c.at) {
+      if (c.state !== 'petted') { if (c.partner && c.partner.partner === c) c.partner.partner = null; c.partner = null; c.steps = []; c.seg = null; c.after = null; setState(c, 'petted', 'pet'); }
+      c.unpet = 0;
+    }
+    if (c.state !== 'route' && c.state !== 'chase' && c.at && !c.seg) { const p = ptOf(c.at); if (p) { c.x = p.x; c.y = p.y; } c.jump = 0; }
     switch (c.state) {
-      case 'emerge': c.scale = Math.min(1, c.scale + dt * 1.3); if (moveTo(c, c.target, 42, dt) && c.scale >= 1) decide(c); break;
-      case 'walk': case 'run': if (moveTo(c, c.target, c.state === 'run' ? 150 : 44, dt)) decide(c); break;
-      case 'idle': c.t -= dt;
-        if (c.pose === 'bat' && c.batEl && (c.age % .55) < dt) { c.batEl.classList.remove('batted'); void c.batEl.offsetWidth; c.batEl.classList.add('batted'); }
+      case 'emerge': { c.scale = Math.min(1, c.scale + dt * 1.4); const d = doorPt(); c.x = d.x; c.y = d.y + (c.scale - .3) * 8; c.moving = 1; c.phase += dt * 6;
+        if (c.scale >= 1) { const q = nearestWork({ x: d.x, y: d.y + 80 }); if (q) leapTo(c, q); else setState(c, 'idle', 'sit', 2); } break; }
+      case 'route': stepRoute(c, dt); break;
+      case 'idle':
+        if (c.at && !walkable(c.at)) { decide(c); break; } // the shift under the cat was changed to a day off
+        c.t -= dt;
+        if (c.pose === 'bat' && c.batEl && (c.age % .55) < dt) bump(c.batEl);
         if (c.pose === 'sleep' && Math.random() < dt * .9) fx.push({ k: 'z', x: c.x + c.dir * 18, y: c.y - 30, t: 0, life: 2 });
         if (c.t <= 0) decide(c); break;
-      case 'pounce': c.t -= dt; if (c.t <= 0) { c.leapFrom = { x: c.x, y: c.y }; c.lt = 0; c.state = 'leaping'; c.pose = 'leap'; c.dir = c.leapTo.x >= c.x ? 1 : -1; } break;
-      case 'leaping': { c.lt += dt / .55; const t = Math.min(1, c.lt); c.x = c.leapFrom.x + (c.leapTo.x - c.leapFrom.x) * t; c.y = c.leapFrom.y + (c.leapTo.y - c.leapFrom.y) * t; c.jump = Math.sin(Math.PI * t) * 26;
-        if (t >= 1) { const el = cellNear(c); if (el) { el.classList.remove('batted'); void el.offsetWidth; el.classList.add('batted'); } c.didIdle = false; setState(c, 'idle', 'sit', rnd(1, 2)); c.didIdle = true; } break; }
-      case 'startle': c.t += dt; c.jump = Math.sin(Math.PI * Math.min(1, c.t / .42)) * 18; if (c.t >= .42) { c.didIdle = true; walkTo(c, farTarget(c), true); } break;
-      case 'chase': { const o = c.partner; if (!o || !cats.includes(o) || o.leaving) { decide(c); break; }
-        const tp = { x: o.x - (o.dir || 1) * 26, y: o.y };
-        if (moveTo(c, tp, 140, dt) || (dist(c, o) < 34 && o.state !== 'flee')) { setState(c, 'play', 'bat', 2.6); c.dir = o.x > c.x ? 1 : -1; if (o.state !== 'petted') { setState(o, 'play', 'bat', 2.6); o.dir = -c.dir; } }
+      case 'startle': c.t += dt; c.jump = Math.sin(Math.PI * Math.min(1, c.t / .42)) * 18; if (c.t >= .42) { c.jump = 0; c.didIdle = true; if (!goCell(c, pickCell(c, 0, true), true)) decide(c); } break;
+      case 'chase': { const o = c.partner;
+        if (c.seg) { stepRoute(c, dt); if (c.state !== 'chase') break; }
+        if (!o || !cats.includes(o) || o.leaving || !o.at) { c.partner = null; c.steps = []; c.seg = null; c.didIdle = true; setState(c, 'idle', 'sit', 1); break; }
+        if (!c.seg) {
+          const near = c.at && o.at.r === c.at.r && Math.abs(o.at.c - c.at.c) <= 1;
+          if (near && o.state !== 'route') { c.dir = o.x > c.x ? 1 : -1; setState(c, 'play', 'bat', 2.6); if (!o.hover) { o.steps = []; o.seg = null; o.after = null; o.dir = -c.dir; setState(o, 'play', 'bat', 2.6); o.partner = c; } break; }
+          c.chaseT += 1; if (c.chaseT > 40) { c.partner = null; c.didIdle = true; setState(c, 'idle', 'sit', 1); break; }
+          const tgt = [{ r: o.at.r, c: o.at.c - 1 }, { r: o.at.r, c: o.at.c + 1 }].find(walkable) || o.at;
+          const steps = c.at && route(c.at, tgt);
+          if (!steps || !steps.length) { c.dir = o.x > c.x ? 1 : -1; setState(c, 'idle', 'sit', 2); break; }
+          c.steps = [steps[0]]; c.run = true; c.after = () => { c.state = 'chase'; }; nextStep(c); c.state = 'chase';
+        }
         break; }
-      case 'flee': if (moveTo(c, c.target, 120, dt)) setState(c, 'idle', 'sit', 3); break;
       case 'play': c.t -= dt; if (c.partner) c.dir = c.partner.x > c.x ? 1 : -1;
-        if (Math.random() < dt * 1.2) c.jump = 0; if (c.t <= 0) { c.partner = null; c.didIdle = true; decide(c); } break;
-      case 'tocuddle': { const o = c.partner; if (!o || !cats.includes(o) || o.leaving) { decide(c); break; }
-        const tp = { x: o.x + (c.x < o.x ? -30 : 30), y: o.y + 2 };
-        if (moveTo(c, tp, 44, dt)) { const s = rnd(7, 11); c.dir = o.x > c.x ? 1 : -1; setState(c, 'idle', 'sleep', s); if (o.state !== 'petted') { o.dir = -c.dir; setState(o, 'idle', 'sleep', s); } c.didIdle = true; o.didIdle = true; }
-        break; }
+        if (c.t <= 0) { c.partner = null; c.didIdle = true; decide(c); } break;
       case 'petted': c.hearts -= dt; if (c.hearts <= 0) { c.hearts = .38; fx.push({ k: 'h', x: c.x + c.dir * 6 + rnd(-6, 6), y: c.y - 50, t: 0, life: 1.2 }); }
         if (!c.hover) { c.unpet += dt; if (c.unpet > 1.1) { c.didIdle = true; setState(c, 'idle', 'sit', 1.2); } } break;
-      case 'home': { const d = doorPt(); c.target = d; if (dist(c, d) < 110) openDoor(900); if (moveTo(c, d, 160, dt)) { c.state = 'enter'; } break; }
-      case 'enter': openDoor(500); c.scale -= dt * 1.8; c.alpha = Math.max(0, c.scale * 1.4 - .3); c.y -= dt * 10; if (c.scale <= .3) remove(c); break;
+      case 'enter': openDoor(500); { const d = doorPt(); c.x = d.x; c.y = d.y; } c.jump = 0; c.scale -= dt * 1.8; c.alpha = Math.max(0, c.scale * 1.4 - .3); if (c.scale <= .3) remove(c); break;
     }
     const sx = c.x - 26 * c.scale, sy = c.y - (c.jump || 0) - 50 * c.scale;
     c.hb.style.transform = `translate(${sx}px,${sy}px)`; c.hb.style.width = (52 * c.scale) + 'px'; c.hb.style.height = (52 * c.scale) + 'px';
