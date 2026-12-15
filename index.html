@@ -268,12 +268,28 @@ table.g th.name{min-width:0;padding:0 clamp(6px,.6vw,12px);font-size:clamp(12.5p
 table.g thead th{font-size:clamp(10.5px,.62vw,13px)}
 table.g thead th b{font-size:clamp(12px,.75vw,15.5px)}
 table.g td{overflow:hidden}
-.cell{width:auto;margin:2px 1px;height:clamp(28px,min(3.4vh,2.3vw),46px);font-size:clamp(9px,.66vw,15px);letter-spacing:-.03em;overflow:hidden}
-@media (max-width:1500px){.cell{margin:2px 0}}
+.cell{width:calc(100% - 2px);margin:2px 1px;height:clamp(28px,min(3.4vh,2.3vw),46px);font-size:clamp(9px,.66vw,15px);letter-spacing:-.03em;overflow:hidden}
+@media (max-width:1500px){.cell{width:calc(100% - 1px);margin:2px 0 2px 1px}}
 table.g thead th.prevc b{font-size:clamp(10px,.6vw,13px)}
 table.g thead th.prevc{font-size:clamp(9.5px,.55vw,12px)}
 td.sum{padding:0 2px;font-size:clamp(12px,.72vw,15px)}
 tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
+/* month arrows sit under the month sphere, clear of the month ring */
+.mrow{display:grid;grid-template-columns:auto auto;grid-template-areas:"orb orb" "prev next";justify-content:center;column-gap:14px;row-gap:12px}
+.mrow .morb{grid-area:orb}
+#prevM{grid-area:prev;justify-self:end}
+#nextM{grid-area:next;justify-self:start}
+/* the view sphere (Month / Team & rules) follows the theme, like the month sphere */
+:root[data-skin="betty"] #core{color:#1A1400;background:radial-gradient(circle at 50% 38%,#FFF1B0 0%,#FFD84A 28%,#FFC900 52%,#C98F00 82%,#7A5600 100%);box-shadow:0 0 0 3px #B38200,0 0 0 5px rgba(255,214,74,.35),0 12px 24px rgba(0,0,0,.5),inset 0 -4px 10px rgba(120,80,0,.55),inset 0 3px 6px rgba(255,255,255,.6)}
+:root[data-skin="betty"] #core > *{text-shadow:none}
+:root[data-skin="betty"] #core svg{filter:drop-shadow(0 1px 0 rgba(255,240,180,.7))}
+:root[data-skin="betty"] #core::before{opacity:.55}
+:root[data-skin="midnight"] #core{background:radial-gradient(circle at 50% 46%,#3157e8 0%,#1a2fae 38%,#0b1468 68%,#040830 100%);animation:orbGlow 2.6s ease-in-out infinite}
+:root[data-skin="midnight"] #core::before{opacity:.18}
+:root[data-skin="midnight"] #core svg{filter:drop-shadow(0 0 4px rgba(140,200,255,.9))}
+:root[data-skin="obsidian"] #core{color:#CFFAF1;box-shadow:0 0 0 1px rgba(94,234,212,.45),0 0 18px rgba(94,234,212,.28),0 16px 30px rgba(0,0,0,.5),inset 0 0 14px rgba(94,234,212,.18)}
+:root[data-skin="obsidian"] #core svg{filter:drop-shadow(0 0 4px rgba(94,234,212,.8))}
+@media (prefers-reduced-motion:reduce){:root[data-skin="midnight"] #core{animation:none}}
 </style>
 </head>
 <body>
@@ -1683,6 +1699,7 @@ function saveMonth() { save(key(Y, M), month); }
 
 // ---------- month switch ----------
 async function openMonth() {
+  try { localStorage.setItem('sched:month', JSON.stringify({ y: Y, m: M })); } catch (e) {}
   closePop(); changed = new Set();
   $('#grid').innerHTML = '<div style="padding:30px;color:var(--muted)">' + tr('st.loading') + '</div>';
   const py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1;
@@ -2225,7 +2242,9 @@ applyLang();
       });
       return;
     }
-    for (let k = 0; k < 3; k++) { const m = await load(key(Y, M)); if (!(m && m.result)) break; M++; if (M > 12) { M = 1; Y++; } }
+    let last = null; try { last = JSON.parse(localStorage.getItem('sched:month') || 'null'); } catch (e) {}
+    if (last && last.y > 2000 && last.m >= 1 && last.m <= 12) { Y = last.y; M = last.m; }
+    else for (let k = 0; k < 3; k++) { const m = await load(key(Y, M)); if (!(m && m.result)) break; M++; if (M > 12) { M = 1; Y++; } }
     await openMonth();
   });
 })();
