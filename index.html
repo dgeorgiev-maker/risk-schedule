@@ -291,6 +291,14 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 :root[data-skin="obsidian"] #core{color:#CFFAF1;box-shadow:0 0 0 1px rgba(94,234,212,.45),0 0 18px rgba(94,234,212,.28),0 16px 30px rgba(0,0,0,.5),inset 0 0 14px rgba(94,234,212,.18)}
 :root[data-skin="obsidian"] #core svg{filter:drop-shadow(0 0 4px rgba(94,234,212,.8))}
 @media (prefers-reduced-motion:reduce){:root[data-skin="midnight"] #core{animation:none}}
+.tgl{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 12px 4px 5px;font:inherit;font-size:13px;cursor:pointer}
+.tgl i{position:relative;width:30px;height:18px;border-radius:999px;background:var(--line);transition:background .2s}
+.tgl i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s}
+.tgl[aria-checked="true"]{color:var(--ink);border-color:var(--glow)}
+.tgl[aria-checked="true"] i{background:var(--glow)}
+.tgl[aria-checked="true"] i::after{transform:translateX(12px)}
+.tgl:hover{border-color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tgl i,.tgl i::after{transition:none}}
 </style>
 </head>
 <body>
@@ -345,6 +353,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <label><span data-i18n="bar.norm">Работни дни</span> <input class="num" id="norm" type="number" min="0" max="31"></label>
       <button class="btn" id="normAuto" style="padding:5px 10px;font-size:13px" hidden data-i18n="bar.normAuto">Изчисли автоматично</button>
       <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--m)"></i>07-16</span><span><i class="sw" style="background:var(--a)"></i>15-00</span><span><i class="sw" style="background:var(--n)"></i>23-07</span><span><i class="sw" style="background:var(--v)"></i><span data-i18n="leg.V">Отпуск</span></span><span><i class="sw" style="background:var(--s)"></i><span data-i18n="leg.S">SL – болничен</span></span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i><span data-i18n="leg.X">Не е в екипа</span></span><span data-i18n="leg.pin">● закачено</span></div>
+      <button class="tgl" id="statsTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.stats">Статистика</span></button>
       <div class="spacer"></div>
       <button class="btn" id="mailBtn" style="padding:5px 10px;font-size:13px" data-i18n="mail.btn">Рекуести от мейл</button>
       <button class="btn" id="vacBtn" style="padding:5px 10px;font-size:13px"></button>
@@ -428,7 +437,7 @@ bg: {
   'code.O': 'почивка', 'code.V': 'отпуск', 'code.S': 'болничен', 'code.X': 'не е в екипа',
   'lbl.V': 'Отп.',
   'dayN': '{d}-ви', 'prevEnd': 'края на миналия месец',
-  'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
+  'g.stats': 'Статистика', 'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
   'e.fakeOff': '23-07 на {a}-ви → 07-16 на {d}-ви: само 1 почивен ден между тях (трябват поне 2)',
   'e.lone': 'самотна нощна на {d}-ви',
   'rules.lone': 'Самотни нощни (една 23-07 сама)', 'rules.loneAllow': 'няма проблем', 'rules.loneAvoid': 'избягвай максимално', 'rules.loneForbid': 'забрани',
@@ -492,7 +501,7 @@ en: {
   'code.O': 'day off', 'code.V': 'vacation', 'code.S': 'sick leave', 'code.X': 'not in the team',
   'lbl.V': 'Vac.',
   'dayN': 'day {d}', 'prevEnd': 'the end of last month',
-  'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
+  'g.stats': 'Statistics', 'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
   'e.fakeOff': '23-07 on day {a} → 07-16 on day {d}: only 1 free day between them (at least 2 needed)',
   'e.lone': 'lone night shift on day {d}',
   'rules.lone': 'Lone nights (a single 23-07)', 'rules.loneAllow': 'fine', 'rules.loneAvoid': 'avoid as much as possible', 'rules.loneForbid': 'forbid',
@@ -556,7 +565,7 @@ el: {
   'code.O': 'ρεπό', 'code.V': 'άδεια', 'code.S': 'αναρρωτική', 'code.X': 'εκτός ομάδας',
   'lbl.V': 'Άδ.',
   'dayN': '{d}η', 'prevEnd': 'το τέλος του προηγούμενου μήνα',
-  'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
+  'g.stats': 'Στατιστικά', 'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
   'e.fakeOff': '23-07 στις {a} → 07-16 στις {d}: μόνο 1 ελεύθερη μέρα ενδιάμεσα (χρειάζονται τουλάχιστον 2)',
   'e.lone': 'μεμονωμένη νυχτερινή στις {d}',
   'rules.lone': 'Μεμονωμένες νυχτερινές (μία 23-07 μόνη)', 'rules.loneAllow': 'κανένα πρόβλημα', 'rules.loneAvoid': 'αποφυγή όσο γίνεται', 'rules.loneForbid': 'απαγόρευση',
@@ -1443,15 +1452,17 @@ function renderHeader() {
   $('#norm').value = norm();
   $('#normAuto').hidden = month.norm == null;
 }
+let SHOW_STATS = false; try { SHOW_STATS = localStorage.getItem('sched:stats') === '1'; } catch (e) {}
 function render() {
   renderHeader();
+  const tg = $('#statsTgl'); if (tg) tg.setAttribute('aria-checked', String(SHOW_STATS));
   const days = D(), py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1, pD = ENGINE.daysIn(py, pm);
   const prevRO = !!(prevMonth && prevMonth.result);
   const showPrev = 3;
-  let h = '<table class="g"><colgroup><col class="c-name">' + '<col class="c-prev">'.repeat(showPrev) + '<col>'.repeat(days) + '<col class="c-sum">'.repeat(5) + '<col class="c-days">' + '</colgroup><thead><tr><th class="name">' + tr('g.agent') + '</th>';
+  let h = '<table class="g"><colgroup><col class="c-name">' + '<col class="c-prev">'.repeat(showPrev) + '<col>'.repeat(days) + (SHOW_STATS ? '<col class="c-sum">'.repeat(5) + '<col class="c-days">' : '') + '</colgroup><thead><tr><th class="name">' + tr('g.agent') + '</th>';
   for (let k = showPrev; k >= 1; k--) { const d = pD - k + 1; h += `<th class="prevc${selCol === 'p' + (7 - k) ? ' csel' : ''}" data-col="p${7 - k}">${WD[ENGINE.dow(py, pm, d)]}<b>${d}.${String(pm).padStart(2,'0')}</b></th>`; }
   for (let d = 1; d <= days; d++) { const w = ENGINE.dow(Y, M, d); h += `<th class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${WD[w]}<b>${d}</b></th>`; }
-  h += `<th>07</th><th>15</th><th>23</th><th>${tr('g.vac')}</th><th>${tr('g.sl')}</th><th>${tr('g.days')}</th></tr></thead><tbody>`;
+  h += (SHOW_STATS ? `<th>07</th><th>15</th><th>23</th><th>${tr('g.vac')}</th><th>${tr('g.sl')}</th><th>${tr('g.days')}</th>` : '') + '</tr></thead><tbody>';
   const n0 = norm();
   team.people.forEach((p, i) => {
     h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row"><button class="namebtn" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button></th>`;
@@ -1473,6 +1484,7 @@ function render() {
     const vmin = +((month.vacMin || {})[p.name]) || 0;
     const target = targetFor(p.name), worked = cnt.M + cnt.A + cnt.N + cnt.V + cnt.S;
     const hasAny = month.result || Object.keys(month.req[p.name] || {}).length;
+    if (!SHOW_STATS) { h += '</tr>'; return; }
     h += `<td class="sum first">${cnt.M}</td><td class="sum">${cnt.A}</td><td class="sum ${!month.imported && cnt.N > (+p.nightMax || 0) ? 'badv' : ''}">${cnt.N}</td><td class="sum ${vmin && month.result && !month.imported && cnt.V < vmin ? 'badv' : ''}" ${vmin ? `title="${esc(tr('vac.col'))}: ${vmin}"` : ''}>${cnt.V}${vmin ? '/' + vmin : ''}</td><td class="sum">${cnt.S}</td><td class="sum ${month.result && !month.imported && worked !== target ? 'badv' : ''}">${hasAny ? worked : '–'}/${target}</td></tr>`;
   });
   if (!team.people.length) h += `<tr><td colspan="${days + 10}" style="padding:28px;color:var(--muted)">${tr('g.noPeople')}</td></tr>`;
@@ -1488,7 +1500,7 @@ function render() {
       const w = ENGINE.dow(Y, M, d);
       h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${lvl === 'bad' ? ' short' : lvl === 'warn' ? ' short thin' : lvl === 'ok' ? ' good' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${month.result ? (short && !busy && ((s === 'N' && c < need) || (s === 'A' && c < need)) ? `<button class="covfix" data-s="${s}" data-d="${d}" title="${esc(tr('g.fill', { s: LBL[s], d }))}" aria-label="${esc(tr('g.fill', { s: LBL[s], d }))}">${c}</button>` : c) : ''}</td>`;
     }
-    h += '<td colspan="6"></td></tr>';
+    h += (SHOW_STATS ? '<td colspan="6"></td>' : '') + '</tr>';
   }
   h += '</tbody></table>';
   $('#grid').innerHTML = h;
@@ -1497,6 +1509,7 @@ function render() {
   $('#export').disabled = !month.result || busy;
   $('#fix').disabled = !month.result || busy;
 }
+$('#statsTgl').addEventListener('click', () => { SHOW_STATS = !SHOW_STATS; try { localStorage.setItem('sched:stats', SHOW_STATS ? '1' : '0'); } catch (e) {} render(); });
 function renderStatus(extra) {
   const el = $('#status');
   if (busy) return;
