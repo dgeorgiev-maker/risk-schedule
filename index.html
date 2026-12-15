@@ -299,6 +299,18 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 .tgl[aria-checked="true"] i::after{transform:translateX(12px)}
 .tgl:hover{border-color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.tgl i,.tgl i::after{transition:none}}
+/* Betty Christmas edition */
+#snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.snowopt{display:flex;align-items:center;gap:8px;padding:9px 12px 7px;margin-top:4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);cursor:pointer}
+.snowopt input{accent-color:#C8102E}
+:root[data-xmas]{--glow:#E23B4A;--glow-bg:rgba(200,16,46,.12);--glow-hv:rgba(200,16,46,.06)}
+:root[data-xmas] body{background:radial-gradient(1200px 500px at 8% -10%,rgba(200,16,46,.16),transparent 60%),radial-gradient(1000px 520px at 100% 0%,rgba(22,120,72,.16),transparent 60%),var(--bg)}
+:root[data-xmas] .gridbox{border-top:3px solid transparent;border-image:repeating-linear-gradient(135deg,#C8102E 0 10px,#F5F1E6 10px 20px,#1E7A4C 20px 30px,#F5F1E6 30px 40px) 3 0 0 0 / 3px 0 0 0;border-top-left-radius:14px;border-top-right-radius:14px}
+:root[data-xmas] .btn.primary{background:linear-gradient(180deg,#E8434F,#B50E28);border-color:#C8102E;color:#fff;box-shadow:0 0 0 1px rgba(255,201,0,.45),0 4px 14px rgba(200,16,46,.35)}
+:root[data-xmas] .mo.on{background:#C8102E;color:#fff;border-color:#FFC900}
+:root[data-xmas] .morb::after{content:"";position:absolute;width:58px;height:50px;left:50%;top:-30px;margin-left:-6px;transform:rotate(18deg);pointer-events:none;z-index:5;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 50'%3E%3Cpath d='M6 40 C10 22 22 6 40 6 C46 6 50 10 52 16 C46 13 40 16 36 24 C33 30 34 36 34 40 Z' fill='%23C8102E'/%3E%3Cpath d='M22 10 C30 6 40 5 46 9' stroke='%23E8434F' stroke-width='3' fill='none' stroke-linecap='round' opacity='.6'/%3E%3Crect x='2' y='37' width='38' height='10' rx='5' fill='%23F5F7FA'/%3E%3Ccircle cx='52' cy='18' r='5.5' fill='%23F5F7FA'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+:root[data-xmas] .morb.open::after{display:none}
 </style>
 </head>
 <body>
@@ -466,7 +478,7 @@ bg: {
   'c.clearReq': 'Да махна ли всички ръчни промени за {m} ({n})? Това включва и отпуските, болничните и „не е в екипа“. Тези клетки остават празни до следващото „Генерирай“.',
   't.noReq': 'Няма ръчни промени за този месец.', 't.reqCleared': 'Махнати ръчни промени: {n}. Натисни „Генерирай“, за да се попълнят празните клетки.',
   'seed.empty': 'Базата е празна.', 'seed.btn': 'Зареди екипа и графика за ноември', 'seed.done': 'Заредено.',
-  'skin.auto': 'Авто (като системата)',
+  'skin.auto': 'Авто (като системата)', 'skin.stack': 'Снегът се трупа по бутоните',
   'h.title': '{name} · {m} {y}', 'h.shift': 'Смяна', 'h.count': 'Брой', 'h.hours': 'Часове', 'h.night': 'Нощни', 'h.total': 'Общо платени часове', 'h.totalNight': 'Нощни часове (22:00–05:00)', 'h.dayH': 'Дневни часове (обикновено заплащане)',
   'h.vac': 'Дни отпуск', 'h.sick': 'Дни болничен (SL)', 'h.x': 'Дни извън екипа', 'h.close': 'Затвори',
   'h.note': 'Платени часове на смяна (с 1 ч неплатена почивка): 07-16 = 8 ч; 15-00 = 8 ч, от тях 2 нощни (22:00–00:00); 23-07 = 7 ч, от тях 5 нощни (23:00–05:00 без почивката) и 2 дневни (05:00–07:00). Нощната смяна се брои към деня, в който започва – и за последния ден от месеца.',
@@ -530,7 +542,7 @@ en: {
   'c.clearReq': 'Remove all manual changes for {m} ({n})? This includes vacations, sick leave and "not in the team". Those cells stay empty until you press "Generate" again.',
   't.noReq': 'There are no manual changes this month.', 't.reqCleared': 'Manual changes removed: {n}. Press "Generate" to fill the empty cells.',
   'seed.empty': 'The database is empty.', 'seed.btn': 'Load the team and the November schedule', 'seed.done': 'Loaded.',
-  'skin.auto': 'Auto (system)',
+  'skin.auto': 'Auto (system)', 'skin.stack': 'Snow piles up on buttons',
   'h.title': '{name} · {m} {y}', 'h.shift': 'Shift', 'h.count': 'Count', 'h.hours': 'Hours', 'h.night': 'Night', 'h.total': 'Total paid hours', 'h.totalNight': 'Night hours (22:00–05:00)', 'h.dayH': 'Day hours (normal pay)',
   'h.vac': 'Vacation days', 'h.sick': 'Sick leave days (SL)', 'h.x': 'Days not in the team', 'h.close': 'Close',
   'h.note': 'Paid hours per shift (with a 1 h unpaid break): 07-16 = 8 h; 15-00 = 8 h, 2 of them night (22:00–00:00); 23-07 = 7 h, 5 of them night (23:00–05:00 minus the break) and 2 day (05:00–07:00). A night shift counts toward the day it starts – also on the last day of the month.',
@@ -594,7 +606,7 @@ el: {
   'c.clearReq': 'Αφαίρεση όλων των χειροκίνητων αλλαγών για {m} ({n}); Περιλαμβάνονται άδειες, αναρρωτικές και «εκτός ομάδας». Αυτά τα κελιά μένουν κενά μέχρι την επόμενη «Δημιουργία».',
   't.noReq': 'Δεν υπάρχουν χειροκίνητες αλλαγές αυτόν τον μήνα.', 't.reqCleared': 'Αφαιρέθηκαν χειροκίνητες αλλαγές: {n}. Πατήστε «Δημιουργία» για να συμπληρωθούν τα κενά κελιά.',
   'seed.empty': 'Η βάση δεδομένων είναι κενή.', 'seed.btn': 'Φόρτωση ομάδας και προγράμματος Νοεμβρίου', 'seed.done': 'Φορτώθηκε.',
-  'skin.auto': 'Αυτόματο (σύστημα)',
+  'skin.auto': 'Αυτόματο (σύστημα)', 'skin.stack': 'Το χιόνι μαζεύεται στα κουμπιά',
   'h.title': '{name} · {m} {y}', 'h.shift': 'Βάρδια', 'h.count': 'Πλήθος', 'h.hours': 'Ώρες', 'h.night': 'Νυχτερινές', 'h.total': 'Σύνολο πληρωμένων ωρών', 'h.totalNight': 'Νυχτερινές ώρες (22:00–05:00)', 'h.dayH': 'Ημερήσιες ώρες (κανονική αμοιβή)',
   'h.vac': 'Ημέρες άδειας', 'h.sick': 'Ημέρες αναρρωτικής (SL)', 'h.x': 'Ημέρες εκτός ομάδας', 'h.close': 'Κλείσιμο',
   'h.note': 'Πληρωμένες ώρες ανά βάρδια (με 1 ώρα απλήρωτο διάλειμμα): 07-16 = 8 ώρες· 15-00 = 8 ώρες, από τις οποίες 2 νυχτερινές (22:00–00:00)· 23-07 = 7 ώρες, από τις οποίες 5 νυχτερινές (23:00–05:00 χωρίς το διάλειμμα) και 2 ημερήσιες (05:00–07:00). Η νυχτερινή βάρδια μετράει στην ημέρα που ξεκινά – και την τελευταία μέρα του μήνα.',
@@ -1988,7 +2000,8 @@ const SKINS = [
   ['', 'auto', ['#F6F8FA','#18212C','#1F3A5F']],
   ['obsidian', 'Obsidian', ['#0A0A0B','#26262A','#ECECEE']],
   ['midnight', 'Midnight', ['#0B1324','#22314F','#6EA8FF']],
-  ['betty', 'Betty', ['#111111','#2D2B26','#FFC900']]
+  ['betty', 'Betty', ['#111111','#2D2B26','#FFC900']],
+  ['xmas', 'Betty Christmas', ['#111111','#C8102E','#FFC900']]
 ];
 const LOGO = 'data:image/png;base64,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';
 // sphere textures: the Betty logo (Betty theme) and generated lightning (Midnight theme)
@@ -2090,7 +2103,9 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
   document.body.prepend(box);
 })();
 function applySkin(k) {
-  if (k) document.documentElement.setAttribute('data-skin', k); else document.documentElement.removeAttribute('data-skin');
+  const xm = k === 'xmas'; // Christmas edition = the Betty theme + festive extras and snow
+  if (k) document.documentElement.setAttribute('data-skin', xm ? 'betty' : k); else document.documentElement.removeAttribute('data-skin');
+  if (xm) document.documentElement.setAttribute('data-xmas', ''); else document.documentElement.removeAttribute('data-xmas');
   try { localStorage.setItem('sched:skin', k); } catch (e) {}
   const sk = SKINS.find(x => x[0] === k) || SKINS[0];
   $('#skinDots').innerHTML = sk[2].map(c => `<i style="background:${c}"></i>`).join('');
@@ -2100,16 +2115,129 @@ $('#skinBtn').addEventListener('click', e => {
   e.stopPropagation();
   document.querySelectorAll('.langmenu').forEach(x => x.remove());
   const old = document.querySelector('.skinmenu'); if (old) { old.remove(); return; }
-  const cur = document.documentElement.getAttribute('data-skin') || '';
+  const cur = document.documentElement.hasAttribute('data-xmas') ? 'xmas' : (document.documentElement.getAttribute('data-skin') || '');
   const m = document.createElement('div'); m.className = 'skinmenu'; m.setAttribute('role', 'menu');
-  m.innerHTML = SKINS.map(([k, n, c]) => `<button role="menuitemradio" aria-checked="${k === cur}" data-k="${k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${k === 'betty' ? `<img src="${LOGO}" alt="">` : ''}${n === 'auto' ? tr('skin.auto') : n}</button>`).join('');
+  m.innerHTML = SKINS.map(([k, n, c]) => `<button role="menuitemradio" aria-checked="${k === cur}" data-k="${k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${k === 'betty' || k === 'xmas' ? `<img src="${LOGO}" alt="">` : ''}${n === 'auto' ? tr('skin.auto') : n}</button>`).join('')
+    + (cur === 'xmas' ? `<label class="snowopt"><input type="checkbox" id="snowStack" ${(() => { try { return localStorage.getItem('sched:snowStack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> ${tr('skin.stack')}</label>` : '');
   document.body.appendChild(m);
   const r = e.currentTarget.getBoundingClientRect();
   m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px';
   m.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; applySkin(b.dataset.k); m.remove(); });
+  const so = m.querySelector('#snowStack'); if (so) so.addEventListener('change', () => { try { localStorage.setItem('sched:snowStack', so.checked ? '1' : '0'); } catch (e) {} });
   m.querySelector('button').focus();
 });
 document.addEventListener('click', e => { const m = document.querySelector('.skinmenu'); if (m && !m.contains(e.target)) m.remove(); });
+// Betty Christmas: snow falls after a few idle seconds and can pile up on the schedule and the buttons
+(function snow() {
+  const IDLE_MS = 4500, MAXF = 170;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const cv = document.createElement('canvas'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const g = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  size(); addEventListener('resize', size);
+  const on = () => document.documentElement.hasAttribute('data-xmas') && !RM.matches;
+  const stackOn = () => { try { return localStorage.getItem('sched:snowStack') !== '0'; } catch (e) { return true; } };
+  let flakes = [], piles = new Map(), surf = [], surfT = 0, last = performance.now(), lastAct = performance.now(), mode = 'idle', fade = 1, raf = 0, spawnAcc = 0;
+  const STEP = 3; // px per pile column
+  function surfaces() {
+    const els = [...document.querySelectorAll('#grid, .btn, .tgl, .tabs button, #core')];
+    surf = [];
+    for (const el of els) {
+      if (!el.offsetParent && el.id !== 'grid') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 12 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) continue;
+      if (el.closest('.modal, .skinmenu, .langmenu, dialog')) continue;
+      const round = el.id === 'core';
+      let p = piles.get(el);
+      const n = Math.max(2, Math.round(r.width / STEP));
+      if (!p || p.h.length !== n) { p = { h: new Float32Array(n) }; piles.set(el, p); }
+      p.max = el.id === 'grid' ? 16 : round ? 9 : 11;
+      p.rad = round ? r.width / 2 : Math.min(14, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8);
+      p.r = r; p.round = round; surf.push(p);
+    }
+  }
+  function capH(p, i) { // keep the snow off the rounded corners so it sits on the edge
+    const n = p.h.length, x = (i + .5) / n * p.r.width, rad = p.rad;
+    const edge = Math.min(x, p.r.width - x);
+    if (p.round) { const c = p.r.width / 2, dx = x - c; return Math.max(0, p.max * (1 - (dx * dx) / (c * c) * 1.6)); }
+    return edge < rad * .6 ? p.max * Math.max(0, edge / (rad * .6)) * .6 : p.max;
+  }
+  function dropOn(p, x) {
+    const n = p.h.length, i0 = Math.floor((x - p.r.left) / STEP);
+    for (let k = -2; k <= 2; k++) {
+      const i = i0 + k; if (i < 0 || i >= n) continue;
+      p.h[i] = Math.min(capH(p, i), p.h[i] + (k === 0 ? 2.2 : k * k === 1 ? 1.3 : .5));
+    }
+    for (let pass = 0; pass < 2; pass++) for (let i = 1; i < n; i++) { // settle: no tall spikes
+      const d = p.h[i] - p.h[i - 1];
+      if (d > 1.1) { const m = (d - 1.1) / 2; p.h[i] -= m; p.h[i - 1] += m; } else if (d < -1.1) { const m = (-d - 1.1) / 2; p.h[i - 1] -= m; p.h[i] += m; }
+    }
+  }
+  function newFlake(top) {
+    const r = Math.random() ** 2 * 2.6 + 1;
+    return { x: Math.random() * (W + 80) - 40, y: top ? -10 - Math.random() * 40 : Math.random() * H, r, vy: 22 + r * 16 + Math.random() * 14, ph: Math.random() * 6.28, sw: .6 + Math.random() * 1.2, amp: 8 + Math.random() * 18, star: r > 2.6 && Math.random() < .55, rot: Math.random() * 6.28 };
+  }
+  function drawFlake(f, a) {
+    g.globalAlpha = a * (.55 + f.r / 7);
+    if (f.star) {
+      g.save(); g.translate(f.x, f.y); g.rotate(f.rot); g.strokeStyle = '#fff'; g.lineWidth = .9; g.beginPath();
+      const L = f.r * 2.1;
+      for (let k = 0; k < 3; k++) { const an = k * Math.PI / 3; g.moveTo(-Math.cos(an) * L, -Math.sin(an) * L); g.lineTo(Math.cos(an) * L, Math.sin(an) * L); }
+      g.stroke(); g.restore();
+    } else { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
+  }
+  function drawPile(p, a) {
+    const n = p.h.length, r = p.r; let any = false;
+    for (let i = 0; i < n; i++) if (p.h[i] > .25) { any = true; break; }
+    if (!any) return;
+    g.globalAlpha = a;
+    const base = (x) => p.round ? r.top + r.height / 2 - Math.sqrt(Math.max(0, (r.width / 2) ** 2 - (x - r.left - r.width / 2) ** 2)) + 1.5 : r.top + 1.5;
+    g.beginPath(); g.moveTo(r.left, base(r.left));
+    for (let i = 0; i < n; i++) { const x = r.left + (i + .5) * STEP; g.lineTo(x, base(x) - p.h[i]); }
+    g.lineTo(r.right, base(r.right));
+    for (let i = n - 1; i >= 0; i--) { const x = r.left + (i + .5) * STEP; g.lineTo(x, base(x)); }
+    g.closePath();
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+    g.fillStyle = '#F4F8FF'; g.fill(); g.shadowColor = 'transparent';
+  }
+  function frame(t) {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (!on()) { flakes = []; piles.clear(); g.clearRect(0, 0, W, H); raf = 0; mode = 'idle'; return; }
+    if (mode === 'snow') fade = Math.min(1, fade + dt * 2); else fade = Math.max(0, fade - dt * 2.2);
+    const stack = stackOn();
+    if (stack && t - surfT > 300) { surfaces(); surfT = t; }
+    if (mode === 'snow') { spawnAcc += dt * 70; while (spawnAcc > 1 && flakes.length < MAXF) { flakes.push(newFlake(true)); spawnAcc--; } }
+    g.clearRect(0, 0, W, H); g.fillStyle = '#fff';
+    for (let i = flakes.length - 1; i >= 0; i--) {
+      const f = flakes[i], py = f.y;
+      f.ph += dt * f.sw; f.y += f.vy * dt; f.x += Math.sin(f.ph) * f.amp * dt + 6 * dt; f.rot += dt * .6;
+      let gone = f.y > H + 10;
+      if (!gone && stack && mode === 'snow') for (const p of surf) {
+        if (f.x < p.r.left + 2 || f.x > p.r.right - 2) continue;
+        const i0 = Math.floor((f.x - p.r.left) / STEP), top = (p.round ? p.r.top + p.r.height / 2 - Math.sqrt(Math.max(0, (p.r.width / 2) ** 2 - (f.x - p.r.left - p.r.width / 2) ** 2)) : p.r.top) - (p.h[i0] || 0);
+        if (py <= top && f.y >= top) { if (Math.random() < .8) { dropOn(p, f.x); gone = true; } break; }
+      }
+      if (gone) { flakes.splice(i, 1); continue; }
+      drawFlake(f, fade);
+    }
+    if (mode !== 'snow') for (const p of piles.values()) for (let i = 0; i < p.h.length; i++) p.h[i] = Math.max(0, p.h[i] - dt * 9);
+    if (stack) for (const p of surf) drawPile(p, Math.max(fade, .001) ** .5);
+    g.globalAlpha = 1;
+    let pilesLeft = false; if (mode !== 'snow') for (const p of piles.values()) { for (let i = 0; i < p.h.length; i++) if (p.h[i] > .1) { pilesLeft = true; break; } if (pilesLeft) break; }
+    if (mode !== 'snow' && fade <= 0 && !pilesLeft) { flakes = []; piles.clear(); g.clearRect(0, 0, W, H); raf = 0; mode = 'idle'; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function act() { lastAct = performance.now(); if (mode === 'snow') mode = 'melt'; }
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, act, { passive: true, capture: true }));
+  setInterval(() => {
+    if (!on() || document.hidden) return;
+    if (mode !== 'snow' && performance.now() - lastAct > IDLE_MS) { mode = 'snow'; surfT = 0; kick(); }
+  }, 400);
+  window.__snowKick = () => { lastAct = 0; };
+})();
+
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.querySelector('.skinmenu'); if (m) m.remove(); } });
 const ICON_CAL = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>', ICON_USR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.3.2 4 1.7 4.5 4.5"/></svg>';
 document.querySelectorAll('.opt').forEach(t => t.addEventListener('click', e => { e.stopPropagation(); tab(t.dataset.tab); t.blur(); }));
