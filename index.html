@@ -257,6 +257,23 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .seed{margin-top:12px}
 @media (max-width:700px){.wrap{padding:14px 10px 50px}.monthnav h1{font-size:24px}.cell{width:38px}}
 @media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+/* fit-to-screen grid: fills the window width, no sideways scrolling */
+.wrap{max-width:none;padding-left:clamp(10px,1.2vw,24px);padding-right:clamp(10px,1.2vw,24px)}
+table.g{table-layout:fixed;width:100%;min-width:1100px;font-size:clamp(12px,.72vw,15px)}
+table.g col.c-name{width:clamp(96px,6.2vw,150px)}
+table.g col.c-prev{width:clamp(24px,1.9vw,50px)}
+table.g col.c-sum{width:clamp(26px,1.9vw,44px)}
+table.g col.c-days{width:clamp(44px,3vw,64px)}
+table.g th.name{min-width:0;padding:0 clamp(6px,.6vw,12px);font-size:clamp(12.5px,.8vw,16px);overflow:hidden;text-overflow:ellipsis}
+table.g thead th{font-size:clamp(10.5px,.62vw,13px)}
+table.g thead th b{font-size:clamp(12px,.75vw,15.5px)}
+table.g td{overflow:hidden}
+.cell{width:auto;margin:2px 1px;height:clamp(28px,min(3.4vh,2.3vw),46px);font-size:clamp(9px,.66vw,15px);letter-spacing:-.03em;overflow:hidden}
+@media (max-width:1500px){.cell{margin:2px 0}}
+table.g thead th.prevc b{font-size:clamp(10px,.6vw,13px)}
+table.g thead th.prevc{font-size:clamp(9.5px,.55vw,12px)}
+td.sum{padding:0 2px;font-size:clamp(12px,.72vw,15px)}
+tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 </style>
 </head>
 <body>
@@ -1411,7 +1428,7 @@ function render() {
   const days = D(), py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1, pD = ENGINE.daysIn(py, pm);
   const prevRO = !!(prevMonth && prevMonth.result);
   const showPrev = 3;
-  let h = '<table class="g"><thead><tr><th class="name">' + tr('g.agent') + '</th>';
+  let h = '<table class="g"><colgroup><col class="c-name">' + '<col class="c-prev">'.repeat(showPrev) + '<col>'.repeat(days) + '<col class="c-sum">'.repeat(5) + '<col class="c-days">' + '</colgroup><thead><tr><th class="name">' + tr('g.agent') + '</th>';
   for (let k = showPrev; k >= 1; k--) { const d = pD - k + 1; h += `<th class="prevc${selCol === 'p' + (7 - k) ? ' csel' : ''}" data-col="p${7 - k}">${WD[ENGINE.dow(py, pm, d)]}<b>${d}.${String(pm).padStart(2,'0')}</b></th>`; }
   for (let d = 1; d <= days; d++) { const w = ENGINE.dow(Y, M, d); h += `<th class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${WD[w]}<b>${d}</b></th>`; }
   h += `<th>07</th><th>15</th><th>23</th><th>${tr('g.vac')}</th><th>${tr('g.sl')}</th><th>${tr('g.days')}</th></tr></thead><tbody>`;
