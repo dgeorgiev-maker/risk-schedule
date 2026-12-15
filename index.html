@@ -653,16 +653,18 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   const ext = ctx.prev[a].concat(row);
   let hard = 0, soft = 0;
   const note = detail ? (m) => detail.push(t.name + ': ' + m) : null;
+  // personal settings and wishes (allowed shifts, night/vacation/day counts, night blocks): skipped for approved uploaded months
+  const pnote = detail ? (m) => { const x = t.name + ': ' + m; detail.push(x); (detail.pref || (detail.pref = [])).push(x); } : null;
   const wnote = warn ? (m) => warn.push(t.name + ': ' + m) : null;
   // allowed shifts + preference
   let nights = 0, work = 0, vac = 0, vV = 0;
   const rq = (cfg.req && cfg.req[t.name]) || {};
   for (let d = 0; d < D; d++) {
     const c = row[d];
-    if (rq[d + 1] === 'W' && !WORK(c)) { hard++; note && note(tr('e.wantWork', { d: d + 1 })); }
+    if (rq[d + 1] === 'W' && !WORK(c)) { hard++; pnote && pnote(tr('e.wantWork', { d: d + 1 })); }
     if (WORK(c)) {
       work++;
-      if (!t.allow[c]) { hard++; note && note(tr('e.notAllowed', { s: L(c), d: d + 1 })); }
+      if (!t.allow[c]) { hard++; pnote && pnote(tr('e.notAllowed', { s: L(c), d: d + 1 })); }
       if (t.prefer && t.prefer.length && t.prefer.indexOf(c) < 0) soft += 3;
       if (c === 'M' || c === 'A') {
         const wh = c === 'M' ? t.mHalf : t.aHalf, half = Math.floor(D / 2);
@@ -677,13 +679,13 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   }
   // vacation to use: at least vacMin, no more than needed; together where possible (soft)
   const vMin = t.vacMin || 0, vCap = Math.max(vMin, t.vacLocked || 0);
-  if (vV < vMin) { hard += 25 * (vMin - vV); note && note(tr('e.vacMin', { n: vV, m: vMin })); }
-  else if (vV > vCap) { hard += vV - vCap; note && note(tr('e.vacMax', { n: vV, m: vCap })); }
+  if (vV < vMin) { hard += 25 * (vMin - vV); pnote && pnote(tr('e.vacMin', { n: vV, m: vMin })); }
+  else if (vV > vCap) { hard += vV - vCap; pnote && pnote(tr('e.vacMax', { n: vV, m: vCap })); }
   if (vMin) { let blocks = 0; for (let d = 0; d < D; d++) if (row[d] === 'V' && row[d - 1] !== 'V') blocks++; if (blocks > 1) soft += 40 * (blocks - 1); }
   const target = (t.work != null ? t.work : cfg.norm);
-  if (work + vac !== target) { hard += Math.abs(work + vac - target); note && note(tr('e.days', { n: work + vac, t: target })); }
-  if (nights > t.nightMax) { hard += nights - t.nightMax; note && note(tr('e.nightMax', { n: nights, m: t.nightMax })); }
-  if (nights < (t.nightMin || 0)) { hard += t.nightMin - nights; note && note(tr('e.nightMin', { n: nights, m: t.nightMin })); }
+  if (work + vac !== target) { hard += Math.abs(work + vac - target); pnote && pnote(tr('e.days', { n: work + vac, t: target })); }
+  if (nights > t.nightMax) { hard += nights - t.nightMax; pnote && pnote(tr('e.nightMax', { n: nights, m: t.nightMax })); }
+  if (nights < (t.nightMin || 0)) { hard += t.nightMin - nights; pnote && pnote(tr('e.nightMin', { n: nights, m: t.nightMin })); }
   // transitions & runs
   let run = 0, nrun = 0;
   for (let i = 0; i < P + D; i++) {
@@ -701,11 +703,11 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
         const startI = endI - len + 1;
         const touchesEnd = endI === P + D - 1;
         const bmin = t.blockMin || 1, bmax = t.blockMax || 7;
-        if (len > bmax) { hard += len - bmax; note && note(tr('e.nightRun', { n: len, d: endI - P + 1 })); }
-        if (len < bmin && !touchesEnd && startI >= P) { hard++; note && note(tr('e.nightBlock', { n: len, d: startI - P + 1, m: bmin })); }
+        if (len > bmax) { hard += len - bmax; pnote && pnote(tr('e.nightRun', { n: len, d: endI - P + 1 })); }
+        if (len < bmin && !touchesEnd && startI >= P) { hard++; pnote && pnote(tr('e.nightBlock', { n: len, d: startI - P + 1, m: bmin })); }
         // lone night (a single 23-07, not part of a block): strongly avoided by default, can be allowed or forbidden in the rules
         if (len === 1 && bmin <= 1 && !touchesEnd) {
-          if (cfg.loneNight === 'forbid' && startI >= P) { hard++; note && note(tr('e.lone', { d: startI - P + 1 })); }
+          if (cfg.loneNight === 'forbid' && startI >= P) { hard++; pnote && pnote(tr('e.lone', { d: startI - P + 1 })); }
           else soft += cfg.loneNight === 'allow' ? 15 : 200;
         }
         if (len > 4) soft += 8 * (len - 4);
@@ -825,10 +827,11 @@ function warnings(cfg, grid) {
   return out;
 }
 
-function problems(cfg, grid) {
+function problems(cfg, grid, coreOnly) {
   const ctx = context(cfg); const out = [];
   for (let a = 0; a < grid.length; a++) agentPen(cfg, ctx, a, grid[a], out);
   for (let d = 0; d < ctx.D; d++) dayPen(cfg, ctx, grid, d, out);
+  if (coreOnly && out.pref) { const pf = new Set(out.pref); return out.filter(x => !pf.has(x)); }
   return out;
 }
 
@@ -1470,7 +1473,7 @@ function render() {
     const vmin = +((month.vacMin || {})[p.name]) || 0;
     const target = targetFor(p.name), worked = cnt.M + cnt.A + cnt.N + cnt.V + cnt.S;
     const hasAny = month.result || Object.keys(month.req[p.name] || {}).length;
-    h += `<td class="sum first">${cnt.M}</td><td class="sum">${cnt.A}</td><td class="sum ${cnt.N > (+p.nightMax || 0) ? 'badv' : ''}">${cnt.N}</td><td class="sum ${vmin && month.result && cnt.V < vmin ? 'badv' : ''}" ${vmin ? `title="${esc(tr('vac.col'))}: ${vmin}"` : ''}>${cnt.V}${vmin ? '/' + vmin : ''}</td><td class="sum">${cnt.S}</td><td class="sum ${month.result && worked !== target ? 'badv' : ''}">${hasAny ? worked : '–'}/${target}</td></tr>`;
+    h += `<td class="sum first">${cnt.M}</td><td class="sum">${cnt.A}</td><td class="sum ${!month.imported && cnt.N > (+p.nightMax || 0) ? 'badv' : ''}">${cnt.N}</td><td class="sum ${vmin && month.result && !month.imported && cnt.V < vmin ? 'badv' : ''}" ${vmin ? `title="${esc(tr('vac.col'))}: ${vmin}"` : ''}>${cnt.V}${vmin ? '/' + vmin : ''}</td><td class="sum">${cnt.S}</td><td class="sum ${month.result && !month.imported && worked !== target ? 'badv' : ''}">${hasAny ? worked : '–'}/${target}</td></tr>`;
   });
   if (!team.people.length) h += `<tr><td colspan="${days + 10}" style="padding:28px;color:var(--muted)">${tr('g.noPeople')}</td></tr>`;
   // coverage
@@ -1498,7 +1501,7 @@ function renderStatus(extra) {
   const el = $('#status');
   if (busy) return;
   if (!isAdmin()) { el.className = 'status info'; el.innerHTML = month.result ? tr('st.viewReady') : tr('st.viewNone'); return; }
-  if (month.result && month.imported) { const pr = ENGINE.problems(cfg(), gridNow()); el.className = 'status info'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.imported') + (pr.length ? `<details style="margin-top:6px"><summary>${tr('st.diffs', { n: pr.length })}</summary><ul>${pr.map(p => '<li>' + esc(p) + '</li>').join('')}</ul></details>` : ''); return; }
+  if (month.result && month.imported) { const pr = ENGINE.problems(cfg(), gridNow(), true); el.className = 'status info'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.imported') + (pr.length ? `<details style="margin-top:6px"><summary>${tr('st.diffs', { n: pr.length })}</summary><ul>${pr.map(p => '<li>' + esc(p) + '</li>').join('')}</ul></details>` : ''); return; }
   if (!month.result) { el.className = 'status info'; el.innerHTML = tr('st.start'); return; }
   const probs = ENGINE.problems(cfg(), gridNow());
   const g = gridNow(), thin = []; for (let d = 0; d < D(); d++) { const n = g.reduce((a, r) => a + (r[d] === 'N' ? 1 : 0), 0); if (n < team.cover.N) thin.push([d + 1, n]); }
