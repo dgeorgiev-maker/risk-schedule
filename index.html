@@ -381,6 +381,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <button class="btn" id="normAuto" style="padding:5px 10px;font-size:13px" hidden data-i18n="bar.normAuto">Изчисли автоматично</button>
       <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--m)"></i>07-16</span><span><i class="sw" style="background:var(--a)"></i>15-00</span><span><i class="sw" style="background:var(--n)"></i>23-07</span><span><i class="sw" style="background:var(--v)"></i><span data-i18n="leg.V">Отпуск</span></span><span><i class="sw" style="background:var(--s)"></i><span data-i18n="leg.S">SL – болничен</span></span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i><span data-i18n="leg.X">Не е в екипа</span></span><span data-i18n="leg.pin">● закачено</span></div>
       <button class="tgl" id="statsTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.stats">Статистика</span></button>
+      <button class="tgl" id="prevTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.prevDays">Предишни дни</span></button>
       <div class="spacer"></div>
       <button class="btn" id="mailBtn" style="padding:5px 10px;font-size:13px" data-i18n="mail.btn">Рекуести от мейл</button>
       <button class="btn" id="vacBtn" style="padding:5px 10px;font-size:13px"></button>
@@ -464,7 +465,7 @@ bg: {
   'code.O': 'почивка', 'code.V': 'отпуск', 'code.S': 'болничен', 'code.X': 'не е в екипа',
   'lbl.V': 'Отп.',
   'dayN': '{d}-ви', 'prevEnd': 'края на миналия месец',
-  'g.stats': 'Статистика', 'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
+  'g.stats': 'Статистика', 'g.prevDays': 'Предишни дни', 'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
   'e.fakeOff': '23-07 на {a}-ви → 07-16 на {d}-ви: само 1 почивен ден между тях (трябват поне 2)',
   'e.lone': 'самотна нощна на {d}-ви',
   'rules.lone': 'Самотни нощни (една 23-07 сама)', 'rules.loneAllow': 'няма проблем', 'rules.loneAvoid': 'избягвай максимално', 'rules.loneForbid': 'забрани',
@@ -528,7 +529,7 @@ en: {
   'code.O': 'day off', 'code.V': 'vacation', 'code.S': 'sick leave', 'code.X': 'not in the team',
   'lbl.V': 'Vac.',
   'dayN': 'day {d}', 'prevEnd': 'the end of last month',
-  'g.stats': 'Statistics', 'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
+  'g.stats': 'Statistics', 'g.prevDays': 'Previous days', 'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
   'e.fakeOff': '23-07 on day {a} → 07-16 on day {d}: only 1 free day between them (at least 2 needed)',
   'e.lone': 'lone night shift on day {d}',
   'rules.lone': 'Lone nights (a single 23-07)', 'rules.loneAllow': 'fine', 'rules.loneAvoid': 'avoid as much as possible', 'rules.loneForbid': 'forbid',
@@ -592,7 +593,7 @@ el: {
   'code.O': 'ρεπό', 'code.V': 'άδεια', 'code.S': 'αναρρωτική', 'code.X': 'εκτός ομάδας',
   'lbl.V': 'Άδ.',
   'dayN': '{d}η', 'prevEnd': 'το τέλος του προηγούμενου μήνα',
-  'g.stats': 'Στατιστικά', 'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
+  'g.stats': 'Στατιστικά', 'g.prevDays': 'Προηγούμενες μέρες', 'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
   'e.fakeOff': '23-07 στις {a} → 07-16 στις {d}: μόνο 1 ελεύθερη μέρα ενδιάμεσα (χρειάζονται τουλάχιστον 2)',
   'e.lone': 'μεμονωμένη νυχτερινή στις {d}',
   'rules.lone': 'Μεμονωμένες νυχτερινές (μία 23-07 μόνη)', 'rules.loneAllow': 'κανένα πρόβλημα', 'rules.loneAvoid': 'αποφυγή όσο γίνεται', 'rules.loneForbid': 'απαγόρευση',
@@ -1480,12 +1481,14 @@ function renderHeader() {
   $('#normAuto').hidden = month.norm == null;
 }
 let SHOW_STATS = false; try { SHOW_STATS = localStorage.getItem('sched:stats') === '1'; } catch (e) {}
+let SHOW_PREV = false; try { SHOW_PREV = localStorage.getItem('sched:prev') === '1'; } catch (e) {}
 function render() {
   renderHeader();
   const tg = $('#statsTgl'); if (tg) tg.setAttribute('aria-checked', String(SHOW_STATS));
+  const tp = $('#prevTgl'); if (tp) tp.setAttribute('aria-checked', String(SHOW_PREV));
   const days = D(), py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1, pD = ENGINE.daysIn(py, pm);
   const prevRO = !!(prevMonth && prevMonth.result);
-  const showPrev = 3;
+  const showPrev = SHOW_PREV ? 3 : 0; // last days of the previous month, behind the 'Previous days' toggle
   let h = '<table class="g"><colgroup><col class="c-name">' + '<col class="c-prev">'.repeat(showPrev) + '<col>'.repeat(days) + (SHOW_STATS ? '<col class="c-sum">'.repeat(5) + '<col class="c-days">' : '') + '</colgroup><thead><tr><th class="name">' + tr('g.agent') + '</th>';
   for (let k = showPrev; k >= 1; k--) { const d = pD - k + 1; h += `<th class="prevc${selCol === 'p' + (7 - k) ? ' csel' : ''}" data-col="p${7 - k}">${WD[ENGINE.dow(py, pm, d)]}<b>${d}.${String(pm).padStart(2,'0')}</b></th>`; }
   for (let d = 1; d <= days; d++) { const w = ENGINE.dow(Y, M, d); h += `<th class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${WD[w]}<b>${d}</b></th>`; }
@@ -1536,6 +1539,7 @@ function render() {
   $('#export').disabled = !month.result || busy;
   $('#fix').disabled = !month.result || busy;
 }
+$('#prevTgl').addEventListener('click', () => { SHOW_PREV = !SHOW_PREV; try { localStorage.setItem('sched:prev', SHOW_PREV ? '1' : '0'); } catch (e) {} render(); });
 $('#statsTgl').addEventListener('click', () => { SHOW_STATS = !SHOW_STATS; try { localStorage.setItem('sched:stats', SHOW_STATS ? '1' : '0'); } catch (e) {} render(); });
 function renderStatus(extra) {
   const el = $('#status');
