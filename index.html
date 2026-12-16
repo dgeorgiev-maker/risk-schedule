@@ -94,6 +94,18 @@ td.sum{padding:0 8px;color:var(--muted);font-size:12.5px}
 td.sum.first{border-left:1px solid var(--line)}
 td.sum.badv{color:var(--bad);font-weight:600}
 tr.cov th.name{font-weight:400;color:var(--muted)}
+table.g tr.grp>th,table.g tr.grp>td{height:26px;padding:8px 12px 3px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);background:var(--surface)}
+table.g tr.grp>th{overflow:visible;text-overflow:clip;letter-spacing:.05em}
+table.g tr.grp>td{background:none}
+table.g tr.grp>th .gcount{font-weight:400;letter-spacing:0;margin-left:6px;opacity:.8}
+table.g tr.grp>td .ghint{text-transform:none;letter-spacing:0;font-weight:400}
+.grip{display:inline-block;cursor:grab;color:var(--muted);margin:0 6px 0 -4px;padding:2px 2px;user-select:none;-webkit-user-select:none;touch-action:none;font-size:13px;line-height:1;vertical-align:middle;opacity:.55}
+.grip:hover{opacity:1;color:var(--accent)}
+body.rowdrag,body.rowdrag *{cursor:grabbing!important;user-select:none!important}
+table.g tr.ag.dragging>*{opacity:.4}
+table.g tr.drop-before>th,table.g tr.drop-before>td{box-shadow:inset 0 3px 0 var(--glow)!important}
+table.g tr.drop-after>th,table.g tr.drop-after>td{box-shadow:inset 0 -3px 0 var(--glow)!important}
+table.g tr.grp.drop-into>th,table.g tr.grp.drop-into>td{background:var(--glow-bg);color:var(--ink)}
 tr.cov td{font-size:12px;color:var(--muted);height:24px}
 tr.cov td.short{color:var(--bad);font-weight:700;background:var(--bad-bg)}
 tr.cov td.short .covfix{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;min-height:22px;text-align:center;cursor:pointer;border-radius:4px;color:inherit;font:inherit}
@@ -406,6 +418,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--m)"></i>07-16</span><span><i class="sw" style="background:var(--a)"></i>15-00</span><span><i class="sw" style="background:var(--n)"></i>23-07</span><span><i class="sw" style="background:var(--v)"></i><span data-i18n="leg.V">Отпуск</span></span><span><i class="sw" style="background:var(--s)"></i><span data-i18n="leg.S">SL – болничен</span></span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i><span data-i18n="leg.X">Не е в екипа</span></span><span data-i18n="leg.pin">● закачено</span></div>
       <button class="tgl" id="statsTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.stats">Статистика</span></button>
       <button class="tgl" id="prevTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.prevDays">Предишни дни</span></button>
+      <button class="tgl" id="roleTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.byRole">По позиция</span></button>
       <div class="spacer"></div>
       <button class="btn" id="mailBtn" style="padding:5px 10px;font-size:13px" data-i18n="mail.btn">Рекуести от мейл</button>
       <button class="btn" id="vacBtn" style="padding:5px 10px;font-size:13px"></button>
@@ -489,7 +502,7 @@ bg: {
   'code.O': 'почивка', 'code.V': 'отпуск', 'code.S': 'болничен', 'code.X': 'не е в екипа',
   'lbl.V': 'Отп.',
   'dayN': '{d}-ви', 'prevEnd': 'края на миналия месец',
-  'g.stats': 'Статистика', 'g.prevDays': 'Предишни дни', 'cats.tip1': 'Пусни котка', 'cats.tip2': 'Пусни и втора котка', 'cats.tip3': 'Прибери котките', 'cats.hint': 'Погали я с мишката · кликни, за да я побутнеш · задръж, за да се прибере', 'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
+  'g.byRole': 'По позиция', 'team.role': 'Позиция', 'role.none': '—', 'role.senior': 'Senior', 'role.analyst': 'Analyst', 'role.associate': 'Associate', 'grp.none': 'Без позиция', 'grp.senior': 'Seniors', 'grp.analyst': 'Analysts', 'grp.associate': 'Associates', 'grp.hint': 'Задай позициите в „Екип и правила“ или плъзни хората в група', 'g.drag': 'Плъзни, за да смениш мястото', 't.roleMoved': '{name} е преместен в {g}', 'g.stats': 'Статистика', 'g.prevDays': 'Предишни дни', 'cats.tip1': 'Пусни котка', 'cats.tip2': 'Пусни и втора котка', 'cats.tip3': 'Прибери котките', 'cats.hint': 'Погали я с мишката · кликни, за да я побутнеш · задръж, за да се прибере', 'e.notAllowed': '{s} на {d}-ви не е разрешена', 'e.nightSecond': 'нощна на {d}-ви, а трябва да е във 2-ра половина', 'e.nightFirst': 'нощна на {d}-ви, а трябва да е в 1-ва половина',
   'e.fakeOff': '23-07 на {a}-ви → 07-16 на {d}-ви: само 1 почивен ден между тях (трябват поне 2)',
   'e.lone': 'самотна нощна на {d}-ви',
   'rules.lone': 'Самотни нощни (една 23-07 сама)', 'rules.loneAllow': 'няма проблем', 'rules.loneAvoid': 'избягвай максимално', 'rules.loneForbid': 'забрани',
@@ -553,7 +566,7 @@ en: {
   'code.O': 'day off', 'code.V': 'vacation', 'code.S': 'sick leave', 'code.X': 'not in the team',
   'lbl.V': 'Vac.',
   'dayN': 'day {d}', 'prevEnd': 'the end of last month',
-  'g.stats': 'Statistics', 'g.prevDays': 'Previous days', 'cats.tip1': 'Let a cat out', 'cats.tip2': 'Let a second cat out', 'cats.tip3': 'Send the cats home', 'cats.hint': 'Hover to pet · click to poke · hold to send home', 'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
+  'g.byRole': 'By position', 'team.role': 'Position', 'role.none': '—', 'role.senior': 'Senior', 'role.analyst': 'Analyst', 'role.associate': 'Associate', 'grp.none': 'No position', 'grp.senior': 'Seniors', 'grp.analyst': 'Analysts', 'grp.associate': 'Associates', 'grp.hint': 'Set positions in "Team and rules" or drag people into a group', 'g.drag': 'Drag to change the order', 't.roleMoved': '{name} moved to {g}', 'g.stats': 'Statistics', 'g.prevDays': 'Previous days', 'cats.tip1': 'Let a cat out', 'cats.tip2': 'Let a second cat out', 'cats.tip3': 'Send the cats home', 'cats.hint': 'Hover to pet · click to poke · hold to send home', 'e.notAllowed': '{s} on day {d} is not allowed', 'e.nightSecond': 'night shift on day {d}, but it should be in the 2nd half', 'e.nightFirst': 'night shift on day {d}, but it should be in the 1st half',
   'e.fakeOff': '23-07 on day {a} → 07-16 on day {d}: only 1 free day between them (at least 2 needed)',
   'e.lone': 'lone night shift on day {d}',
   'rules.lone': 'Lone nights (a single 23-07)', 'rules.loneAllow': 'fine', 'rules.loneAvoid': 'avoid as much as possible', 'rules.loneForbid': 'forbid',
@@ -617,7 +630,7 @@ el: {
   'code.O': 'ρεπό', 'code.V': 'άδεια', 'code.S': 'αναρρωτική', 'code.X': 'εκτός ομάδας',
   'lbl.V': 'Άδ.',
   'dayN': '{d}η', 'prevEnd': 'το τέλος του προηγούμενου μήνα',
-  'g.stats': 'Στατιστικά', 'g.prevDays': 'Προηγούμενες μέρες', 'cats.tip1': 'Άφησε μια γάτα', 'cats.tip2': 'Άφησε και δεύτερη γάτα', 'cats.tip3': 'Στείλε τις γάτες σπίτι', 'cats.hint': 'Χάιδεψέ τη με το ποντίκι · κλικ για σκούντημα · κράτα για να γυρίσει σπίτι', 'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
+  'g.byRole': 'Κατά θέση', 'team.role': 'Θέση', 'role.none': '—', 'role.senior': 'Senior', 'role.analyst': 'Analyst', 'role.associate': 'Associate', 'grp.none': 'Χωρίς θέση', 'grp.senior': 'Seniors', 'grp.analyst': 'Analysts', 'grp.associate': 'Associates', 'grp.hint': 'Ορίστε θέσεις στο «Ομάδα και κανόνες» ή σύρετε άτομα σε ομάδα', 'g.drag': 'Σύρε για αλλαγή σειράς', 't.roleMoved': '{name} → {g}', 'g.stats': 'Στατιστικά', 'g.prevDays': 'Προηγούμενες μέρες', 'cats.tip1': 'Άφησε μια γάτα', 'cats.tip2': 'Άφησε και δεύτερη γάτα', 'cats.tip3': 'Στείλε τις γάτες σπίτι', 'cats.hint': 'Χάιδεψέ τη με το ποντίκι · κλικ για σκούντημα · κράτα για να γυρίσει σπίτι', 'e.notAllowed': '{s} στις {d} δεν επιτρέπεται', 'e.nightSecond': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 2ο μισό', 'e.nightFirst': 'νυχτερινή στις {d}, ενώ πρέπει να είναι στο 1ο μισό',
   'e.fakeOff': '23-07 στις {a} → 07-16 στις {d}: μόνο 1 ελεύθερη μέρα ενδιάμεσα (χρειάζονται τουλάχιστον 2)',
   'e.lone': 'μεμονωμένη νυχτερινή στις {d}',
   'rules.lone': 'Μεμονωμένες νυχτερινές (μία 23-07 μόνη)', 'rules.loneAllow': 'κανένα πρόβλημα', 'rules.loneAvoid': 'αποφυγή όσο γίνεται', 'rules.loneForbid': 'απαγόρευση',
@@ -1506,10 +1519,23 @@ function renderHeader() {
 }
 let SHOW_STATS = false; try { SHOW_STATS = localStorage.getItem('sched:stats') === '1'; } catch (e) {}
 let SHOW_PREV = false; try { SHOW_PREV = localStorage.getItem('sched:prev') === '1'; } catch (e) {}
+// ---------- positions (Senior / Analyst / Associate) ----------
+const ROLES = ['senior', 'analyst', 'associate'];
+const roleKey = p => ROLES.includes(p && p.role) ? p.role : 'none';
+const roleRank = p => { const k = ROLES.indexOf(roleKey(p)); return k < 0 ? ROLES.length : k; };
+let BY_ROLE = false; try { BY_ROLE = localStorage.getItem('sched:byRole') === '1'; } catch (e) {}
+function viewOrder() { // indexes into team.people, in the order the rows are shown
+  const idx = team.people.map((_, i) => i);
+  if (!BY_ROLE) return idx;
+  const ord = team.posOrder || [];
+  const pos = i => { const k = ord.indexOf(team.people[i].name); return k < 0 ? 1000 + i : k; };
+  return idx.sort((a, b) => roleRank(team.people[a]) - roleRank(team.people[b]) || pos(a) - pos(b));
+}
 function render() {
   renderHeader();
   const tg = $('#statsTgl'); if (tg) tg.setAttribute('aria-checked', String(SHOW_STATS));
   const tp = $('#prevTgl'); if (tp) tp.setAttribute('aria-checked', String(SHOW_PREV));
+  const tro = $('#roleTgl'); if (tro) tro.setAttribute('aria-checked', String(BY_ROLE));
   const days = D(), py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1, pD = ENGINE.daysIn(py, pm);
   const prevRO = !!(prevMonth && prevMonth.result);
   const showPrev = SHOW_PREV ? 3 : 0; // last days of the previous month, behind the 'Previous days' toggle
@@ -1518,8 +1544,12 @@ function render() {
   for (let d = 1; d <= days; d++) { const w = ENGINE.dow(Y, M, d); h += `<th class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${WD[w]}<b>${d}</b></th>`; }
   h += (SHOW_STATS ? `<th>07</th><th>15</th><th>23</th><th>${tr('g.vac')}</th><th>${tr('g.sl')}</th><th>${tr('g.days')}</th>` : '') + '</tr></thead><tbody>';
   const n0 = norm();
-  team.people.forEach((p, i) => {
-    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row"><button class="namebtn" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button></th>`;
+  const canDrag = BY_ROLE && isAdmin(); let lastGrp = null;
+  const anyRole = team.people.some(p => roleKey(p) !== 'none');
+  viewOrder().forEach(i => { const p = team.people[i];
+    if (BY_ROLE) { const g = roleKey(p); if (g !== lastGrp) { lastGrp = g; const cnt = team.people.filter(q => roleKey(q) === g).length;
+      h += `<tr class="grp" data-grp="${g}"><th class="name">${tr('grp.' + g)}<span class="gcount">${cnt}</span></th><td colspan="${showPrev + days + (SHOW_STATS ? 6 : 0)}">${!anyRole && canDrag ? `<span class="ghint">${tr('grp.hint')}</span>` : ''}</td></tr>`; } }
+    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button></th>`;
     const tail = prevTailFor(p.name);
     for (let k = showPrev; k >= 1; k--) {
       const c = tail[7 - k];
@@ -1564,6 +1594,45 @@ function render() {
   $('#fix').disabled = !month.result || busy;
 }
 $('#prevTgl').addEventListener('click', () => { SHOW_PREV = !SHOW_PREV; try { localStorage.setItem('sched:prev', SHOW_PREV ? '1' : '0'); } catch (e) {} render(); });
+$('#roleTgl').addEventListener('click', () => { BY_ROLE = !BY_ROLE; try { localStorage.setItem('sched:byRole', BY_ROLE ? '1' : '0'); } catch (e) {} render(); });
+// drag a row by its handle to change the order (and, across groups, the position)
+let rowDrag = null;
+function clearDropMarks() { document.querySelectorAll('#grid .drop-before,#grid .drop-after,#grid .drop-into').forEach(x => x.classList.remove('drop-before', 'drop-after', 'drop-into')); }
+$('#grid').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g || !BY_ROLE || !isAdmin() || busy) return;
+  e.preventDefault(); e.stopPropagation();
+  const row = g.closest('tr'); rowDrag = { i: +g.dataset.grip, row, target: null };
+  row.classList.add('dragging'); document.body.classList.add('rowdrag');
+  try { g.setPointerCapture(e.pointerId); } catch (x) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!rowDrag) return;
+  if (e.clientY < 50) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 50) window.scrollBy(0, 14);
+  const el = document.elementFromPoint(e.clientX, e.clientY); const t = el && el.closest('#grid tr.ag, #grid tr.grp');
+  clearDropMarks(); rowDrag.target = null;
+  if (!t) return;
+  if (t.classList.contains('grp')) { t.classList.add('drop-into'); rowDrag.target = { grp: t.dataset.grp }; return; }
+  const ti = +t.dataset.row; if (ti === rowDrag.i) return;
+  const r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+  t.classList.add(after ? 'drop-after' : 'drop-before'); rowDrag.target = { row: ti, after };
+});
+function endRowDrag(apply) {
+  const d = rowDrag; rowDrag = null; if (!d) return;
+  clearDropMarks(); d.row.classList.remove('dragging'); document.body.classList.remove('rowdrag');
+  if (!apply || !d.target) return;
+  const list = viewOrder().filter(x => x !== d.i);
+  let at, grp;
+  if (d.target.grp) { grp = d.target.grp; at = 0; }
+  else { grp = roleKey(team.people[d.target.row]); at = list.indexOf(d.target.row) + (d.target.after ? 1 : 0); }
+  list.splice(at, 0, d.i);
+  const p = team.people[d.i], was = roleKey(p);
+  team.posOrder = list.map(x => team.people[x].name);
+  if (grp !== was) { p.role = grp === 'none' ? '' : grp; toast(tr('t.roleMoved', { name: p.name || '—', g: tr('grp.' + grp) })); }
+  saveTeam(); render(); if (!$('#pane-team').hidden) renderTeam();
+}
+document.addEventListener('pointerup', () => endRowDrag(true));
+document.addEventListener('pointercancel', () => endRowDrag(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rowDrag) endRowDrag(false); });
 $('#statsTgl').addEventListener('click', () => { SHOW_STATS = !SHOW_STATS; try { localStorage.setItem('sched:stats', SHOW_STATS ? '1' : '0'); } catch (e) {} render(); });
 function renderStatus(extra) {
   const el = $('#status');
@@ -1860,7 +1929,7 @@ async function doExport() {
   if (team.people.length > 13) { toast(tr('t.max13')); }
   try {
     const prevFull = {}; if (prevMonth && prevMonth.result) Object.assign(prevFull, prevMonth.result);
-    const bytes = await EXPORTER.build(window.JSZip, TEMPLATE_B64, { year: Y, month: M, team: team.people, grid: gridNow(), norm: norm(), prev: prevMonth && prevMonth.result ? prevFull : null });
+    const bytes = await EXPORTER.build(window.JSZip, TEMPLATE_B64, { year: Y, month: M, team: viewOrder().map(i => team.people[i]), grid: (g => viewOrder().map(i => g[i]))(gridNow()), norm: norm(), prev: prevMonth && prevMonth.result ? prevFull : null });
     const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const fname = `Schedule_${MON[M - 1]}_${Y}.xlsx`;
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1877,7 +1946,7 @@ async function doExport() {
 function renderTeam() {
   const c = team.cover;
   $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid';
-  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
+  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
   const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${tr(lbl)}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
   team.people.forEach((p, i) => {
     const chip = (s, kind) => {
@@ -1886,6 +1955,7 @@ function renderTeam() {
     };
     h += `<tr><td><button class="rowbtn" data-up="${i}" aria-label="${tr('team.up')}" ${i === 0 ? 'disabled' : ''}>↑</button></td>
       <td><input type="text" value="${esc(p.name)}" data-i="${i}" data-f="name" aria-label="${tr('team.name')}"></td>
+      <td><select data-i="${i}" data-f="role" aria-label="${tr('team.role')}">${['', ...ROLES].map(k => `<option value="${k}" ${(p.role || '') === k ? 'selected' : ''}>${tr('role.' + (k || 'none'))}</option>`).join('')}</select></td>
       <td><div class="chips">${chip('M', 'allow')}${chip('A', 'allow')}${chip('N', 'allow')}</div></td>
       <td><select data-i="${i}" data-f="prefer" aria-label="${tr('team.prefer')}">${[['', tr('team.any')], ['M', '07-16'], ['A', '15-00'], ['N', '23-07'], ['MA', '07-16 ' + tr('team.and') + ' 15-00'], ['AN', '15-00 ' + tr('team.and') + ' 23-07'], ['MN', '07-16 ' + tr('team.and') + ' 23-07']].map(([v, t]) => `<option value="${v}" ${p.prefer === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><div class="rng"><input type="number" min="0" max="31" value="${p.nightMin}" data-i="${i}" data-f="nightMin" aria-label="${tr('team.nightMin')}">–<input type="number" min="0" max="31" value="${p.nightMax}" data-i="${i}" data-f="nightMax" aria-label="${tr('team.nightMax')}"></div></td>
@@ -1920,8 +1990,10 @@ $('#teamtbl').addEventListener('change', e => {
   if (f === 'name') {
     const old = p.name, nw = t.value.trim();
     if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
+    if (old && nw && old !== nw && team.posOrder) team.posOrder = team.posOrder.map(x => x === old ? nw : x);
     p.name = nw; saveMonth();
-  } else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
+  } else if (f === 'role') { p.role = t.value; if (month) render(); }
+  else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
   saveTeam();
 });
 $('#addp').addEventListener('click', () => { team.people.push(DEF_PERSON()); saveTeam(); renderTeam(); const ins = document.querySelectorAll('#teamtbl input[data-f=name]'); ins[ins.length - 1].focus(); });
