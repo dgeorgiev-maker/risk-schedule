@@ -252,7 +252,13 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 [hidden]{display:none!important}
 .namebtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-bottom:1px dashed var(--muted)}
 .namebtn:hover{color:var(--accent);border-color:var(--accent)}
+.namebtn.ghost{opacity:.55;font-style:italic;border-bottom-style:dotted}
+.ghtag{display:inline-block;margin-left:5px;font-size:10px;line-height:1;padding:2px 4px;border-radius:5px;border:1px dashed var(--muted);color:var(--muted);vertical-align:middle;font-style:normal}
+.ghbox{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.ghbox .btn{width:100%}
+.ghbox p{margin:8px 0 0}
 .cell.want{outline:2px dashed var(--muted);outline-offset:-3px}
+.cell.nonight{outline:2px dotted #c0392b;outline-offset:-3px}
 .cell.W{background:transparent;outline:1.5px dashed var(--muted);outline-offset:-2px}
 .modalbg{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.45);display:grid;place-items:center;padding:16px}
 .modal{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px 20px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -494,7 +500,7 @@ bg: {
   'rules.hint': 'Винаги се спазват: поне 36 часа почивка всяка седмица, без 15-00 → 07-16, без 07-16 → 23-07 и без нощна → 07-16 или 15-00 на следващия ден. След нощна има поне 2 пълни почивни дни преди 07-16 (без „фалшив“ почивен ден). Отпуските и болничните (SL) се броят към работните дни, както в Excel-а. Дните, в които човек не е в екипа, намаляват нормата му с работните дни от този период.',
   'team.h': 'Хората', 'team.add': 'Добави човек',
   'team.hint': '„Може да работи“ – цъкни смяната, за да я разрешиш или забраниш (оцветена = разрешена). „Предпочита“ – програмата ще дава тези смени, когато може. Нощният блок задава колко нощни подред: например 2–3 значи на блокове по 2 или 3. Редът тук е редът в Excel-а.',
-  'team.name': 'Име', 'team.allow': 'Може да работи', 'team.prefer': 'Предпочита', 'team.nights': 'Нощни (мин–макс)', 'team.nightWhen': 'Нощни кога', 'team.dayWhen': 'Дневни (07-16) кога', 'team.aftWhen': 'Следобедни (15-00) кога', 'team.block': 'Нощен блок (дни)',
+  'team.wkend': 'Уикенди', 'wk.any': 'без значение', 'wk.work': 'предпочита да работи', 'wk.one': 'поне 1 почивен ден', 'wk.off': 'предпочита почивка', 'pop.Z': 'Без нощна този ден', 'pop.ZSub': 'всяка друга смяна е ОК', 't.preset': 'Добавени са заявките за януари ({n} клетки) и правилата на агентите. Натисни „Генерирай“.', 't.presetMiss': 'Не намерих в екипа: {list}', 'team.name': 'Име', 'team.allow': 'Може да работи', 'team.prefer': 'Предпочита', 'team.nights': 'Нощни (мин–макс)', 'team.nightWhen': 'Нощни кога', 'team.dayWhen': 'Дневни (07-16) кога', 'team.aftWhen': 'Следобедни (15-00) кога', 'team.block': 'Нощен блок (дни)',
   'team.up': 'Нагоре', 'team.nightMin': 'Минимум нощни', 'team.nightMax': 'Максимум нощни', 'team.blockMin': 'Минимум поредни нощни', 'team.blockMax': 'Максимум поредни нощни',
   'team.remove': 'Премахни {name}', 'team.removeQ': 'Да премахна ли {name}?', 'team.thisRow': 'този ред', 'team.any': 'няма значение', 'team.and': 'и',
   'team.whenAny': 'през целия месец', 'team.whenEnd': 'в края на месеца', 'team.whenStart': 'в началото',
@@ -535,6 +541,7 @@ bg: {
   'h.title': '{name} · {m} {y}', 'h.shift': 'Смяна', 'h.count': 'Брой', 'h.hours': 'Часове', 'h.night': 'Нощни', 'h.total': 'Общо платени часове', 'h.totalNight': 'Нощни часове (22:00–05:00)', 'h.dayH': 'Дневни часове (обикновено заплащане)',
   'h.vac': 'Дни отпуск', 'h.sick': 'Дни болничен (SL)', 'h.x': 'Дни извън екипа', 'h.close': 'Затвори',
   'h.note': 'Платени часове на смяна (с 1 ч неплатена почивка): 07-16 = 8 ч; 15-00 = 8 ч, от тях 2 нощни (22:00–00:00); 23-07 = 7 ч, от тях 5 нощни (23:00–05:00 без почивката) и 2 дневни (05:00–07:00). Нощната смяна се брои към деня, в който започва – и за последния ден от месеца.',
+  'gh.btnOn': 'Планирай покритието без {name}', 'gh.btnOff': 'Отмени – {name} отново се брои в покритието', 'gh.hint': '{name} пак получава смени, но графикът се прави така, сякаш не е в екипа – покритието се осигурява без него/нея. Вижда се само от админите.', 'gh.tag': 'извън покритието', 'gh.tagT': 'Не се брои в покритието този месец', 't.ghOn': '{name} вече не се брои в покритието. Натисни „Генерирай“.', 't.ghOff': '{name} отново се брои в покритието. Натисни „Генерирай“.',
   'h.notGen': 'Графикът за месеца още не е генериран – броят се само попълнените клетки.'
 },
 en: {
@@ -558,7 +565,7 @@ en: {
   'rules.hint': 'Always kept: at least 36 hours of rest every week, no 15-00 → 07-16, no 07-16 → 23-07 and no night → 07-16 or 15-00 the next day. After a night there are at least 2 full days off before a 07-16 (no "fake" day off). Vacation and sick leave (SL) count as working days, as in the Excel. Days when someone is not in the team lower their target by the working days in that period.',
   'team.h': 'People', 'team.add': 'Add person',
   'team.hint': '"Can work" – click a shift to allow or forbid it (coloured = allowed). "Prefers" – the program gives these shifts when it can. The night block sets how many nights in a row: e.g. 2–3 means blocks of 2 or 3. The order here is the order in the Excel.',
-  'team.name': 'Name', 'team.allow': 'Can work', 'team.prefer': 'Prefers', 'team.nights': 'Nights (min–max)', 'team.nightWhen': 'Nights when', 'team.dayWhen': 'Days (07-16) when', 'team.aftWhen': 'Afternoons (15-00) when', 'team.block': 'Night block (days)',
+  'team.wkend': 'Weekends', 'wk.any': 'any', 'wk.work': 'prefers to work', 'wk.one': 'at least 1 day off', 'wk.off': 'prefers off', 'pop.Z': 'No night this day', 'pop.ZSub': 'any other shift is fine', 't.preset': 'January requests ({n} cells) and agent rules were added. Press “Generate”.', 't.presetMiss': 'Not found in the team: {list}', 'team.name': 'Name', 'team.allow': 'Can work', 'team.prefer': 'Prefers', 'team.nights': 'Nights (min–max)', 'team.nightWhen': 'Nights when', 'team.dayWhen': 'Days (07-16) when', 'team.aftWhen': 'Afternoons (15-00) when', 'team.block': 'Night block (days)',
   'team.up': 'Up', 'team.nightMin': 'Minimum nights', 'team.nightMax': 'Maximum nights', 'team.blockMin': 'Minimum nights in a row', 'team.blockMax': 'Maximum nights in a row',
   'team.remove': 'Remove {name}', 'team.removeQ': 'Remove {name}?', 'team.thisRow': 'this row', 'team.any': 'no preference', 'team.and': 'and',
   'team.whenAny': 'all month', 'team.whenEnd': 'at the end of the month', 'team.whenStart': 'at the start',
@@ -599,6 +606,7 @@ en: {
   'h.title': '{name} · {m} {y}', 'h.shift': 'Shift', 'h.count': 'Count', 'h.hours': 'Hours', 'h.night': 'Night', 'h.total': 'Total paid hours', 'h.totalNight': 'Night hours (22:00–05:00)', 'h.dayH': 'Day hours (normal pay)',
   'h.vac': 'Vacation days', 'h.sick': 'Sick leave days (SL)', 'h.x': 'Days not in the team', 'h.close': 'Close',
   'h.note': 'Paid hours per shift (with a 1 h unpaid break): 07-16 = 8 h; 15-00 = 8 h, 2 of them night (22:00–00:00); 23-07 = 7 h, 5 of them night (23:00–05:00 minus the break) and 2 day (05:00–07:00). A night shift counts toward the day it starts – also on the last day of the month.',
+  'gh.btnOn': 'Plan coverage without {name}', 'gh.btnOff': 'Cancel – count {name} in coverage again', 'gh.hint': '{name} still gets shifts, but the schedule is built as if they were not in the team – coverage is met without them. Only admins see this.', 'gh.tag': 'not counted', 'gh.tagT': 'Not counted in coverage this month', 't.ghOn': '{name} is no longer counted in coverage. Press “Generate”.', 't.ghOff': '{name} is counted in coverage again. Press “Generate”.',
   'h.notGen': "This month's schedule isn't generated yet – only filled-in cells are counted."
 },
 el: {
@@ -622,7 +630,7 @@ el: {
   'rules.hint': 'Τηρούνται πάντα: τουλάχιστον 36 ώρες ξεκούρασης κάθε εβδομάδα, όχι 15-00 → 07-16, όχι 07-16 → 23-07 και όχι νυχτερινή → 07-16 ή 15-00 την επόμενη μέρα. Μετά από νυχτερινή υπάρχουν τουλάχιστον 2 πλήρεις ελεύθερες μέρες πριν από 07-16 (όχι «ψεύτικο» ρεπό). Η άδεια και η αναρρωτική (SL) μετρούν ως εργάσιμες ημέρες, όπως στο Excel. Οι ημέρες που κάποιος είναι εκτός ομάδας μειώνουν τον στόχο του κατά τις εργάσιμες ημέρες εκείνης της περιόδου.',
   'team.h': 'Άτομα', 'team.add': 'Προσθήκη ατόμου',
   'team.hint': '«Μπορεί να δουλέψει» – κάντε κλικ σε μια βάρδια για να την επιτρέψετε ή να την απαγορεύσετε (χρωματισμένη = επιτρέπεται). «Προτιμά» – το πρόγραμμα δίνει αυτές τις βάρδιες όταν μπορεί. Το νυχτερινό μπλοκ ορίζει πόσες νυχτερινές στη σειρά: π.χ. 2–3 σημαίνει μπλοκ των 2 ή 3. Η σειρά εδώ είναι η σειρά στο Excel.',
-  'team.name': 'Όνομα', 'team.allow': 'Μπορεί να δουλέψει', 'team.prefer': 'Προτιμά', 'team.nights': 'Νυχτερινές (ελάχ.–μέγ.)', 'team.nightWhen': 'Πότε νυχτερινές', 'team.dayWhen': 'Πότε πρωινές (07-16)', 'team.aftWhen': 'Πότε απογευματινές (15-00)', 'team.block': 'Νυχτερινό μπλοκ (ημέρες)',
+  'team.wkend': 'Σαββατοκύριακα', 'wk.any': 'οτιδήποτε', 'wk.work': 'προτιμά να δουλεύει', 'wk.one': 'τουλάχιστον 1 ρεπό', 'wk.off': 'προτιμά ρεπό', 'pop.Z': 'Χωρίς νυχτερινή αυτή τη μέρα', 'pop.ZSub': 'οποιαδήποτε άλλη βάρδια', 't.preset': 'Προστέθηκαν τα αιτήματα Ιανουαρίου ({n} κελιά) και οι κανόνες. Πατήστε «Δημιουργία».', 't.presetMiss': 'Δεν βρέθηκαν στην ομάδα: {list}', 'team.name': 'Όνομα', 'team.allow': 'Μπορεί να δουλέψει', 'team.prefer': 'Προτιμά', 'team.nights': 'Νυχτερινές (ελάχ.–μέγ.)', 'team.nightWhen': 'Πότε νυχτερινές', 'team.dayWhen': 'Πότε πρωινές (07-16)', 'team.aftWhen': 'Πότε απογευματινές (15-00)', 'team.block': 'Νυχτερινό μπλοκ (ημέρες)',
   'team.up': 'Πάνω', 'team.nightMin': 'Ελάχιστες νυχτερινές', 'team.nightMax': 'Μέγιστες νυχτερινές', 'team.blockMin': 'Ελάχιστες συνεχόμενες νυχτερινές', 'team.blockMax': 'Μέγιστες συνεχόμενες νυχτερινές',
   'team.remove': 'Αφαίρεση {name}', 'team.removeQ': 'Να αφαιρεθεί: {name};', 'team.thisRow': 'αυτή η γραμμή', 'team.any': 'αδιάφορο', 'team.and': 'και',
   'team.whenAny': 'όλο τον μήνα', 'team.whenEnd': 'στο τέλος του μήνα', 'team.whenStart': 'στην αρχή',
@@ -663,6 +671,7 @@ el: {
   'h.title': '{name} · {m} {y}', 'h.shift': 'Βάρδια', 'h.count': 'Πλήθος', 'h.hours': 'Ώρες', 'h.night': 'Νυχτερινές', 'h.total': 'Σύνολο πληρωμένων ωρών', 'h.totalNight': 'Νυχτερινές ώρες (22:00–05:00)', 'h.dayH': 'Ημερήσιες ώρες (κανονική αμοιβή)',
   'h.vac': 'Ημέρες άδειας', 'h.sick': 'Ημέρες αναρρωτικής (SL)', 'h.x': 'Ημέρες εκτός ομάδας', 'h.close': 'Κλείσιμο',
   'h.note': 'Πληρωμένες ώρες ανά βάρδια (με 1 ώρα απλήρωτο διάλειμμα): 07-16 = 8 ώρες· 15-00 = 8 ώρες, από τις οποίες 2 νυχτερινές (22:00–00:00)· 23-07 = 7 ώρες, από τις οποίες 5 νυχτερινές (23:00–05:00 χωρίς το διάλειμμα) και 2 ημερήσιες (05:00–07:00). Η νυχτερινή βάρδια μετράει στην ημέρα που ξεκινά – και την τελευταία μέρα του μήνα.',
+  'gh.btnOn': 'Κάλυψη χωρίς {name}', 'gh.btnOff': 'Ακύρωση – {name} μετράει ξανά στην κάλυψη', 'gh.hint': '{name} παίρνει ακόμα βάρδιες, αλλά το πρόγραμμα φτιάχνεται σαν να μην είναι στην ομάδα. Το βλέπουν μόνο οι διαχειριστές.', 'gh.tag': 'εκτός κάλυψης', 'gh.tagT': 'Δεν μετράει στην κάλυψη αυτόν τον μήνα', 't.ghOn': '{name} δεν μετράει πλέον στην κάλυψη. Πατήστε «Δημιουργία».', 't.ghOff': '{name} μετράει ξανά στην κάλυψη. Πατήστε «Δημιουργία».',
   'h.notGen': 'Το πρόγραμμα του μήνα δεν έχει δημιουργηθεί ακόμα – μετρούν μόνο τα συμπληρωμένα κελιά.'
 }
 };
@@ -736,6 +745,9 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   for (let d = 0; d < D; d++) {
     const c = row[d];
     if (rq[d + 1] === 'W' && !WORK(c)) { hard++; pnote && pnote(tr('e.wantWork', { d: d + 1 })); }
+    if (rq[d + 1] === 'Z' && c === 'N') { hard++; pnote && pnote(tr('pop.Z') + ' (' + (d + 1) + ')'); }
+    if (t.wkend && ctx.weekend[d] && c !== 'X') { if (t.wkend === 'work' && !WORK(c)) soft += 30; else if (t.wkend === 'off' && WORK(c)) soft += 30;
+      else if (t.wkend === 'one' && dow(cfg.year, cfg.month, d + 1) === 5 && d + 1 < D && WORK(c) && WORK(row[d + 1])) soft += 80; }
     if (WORK(c)) {
       work++;
       if (!t.allow[c]) { hard++; pnote && pnote(tr('e.notAllowed', { s: L(c), d: d + 1 })); }
@@ -841,7 +853,7 @@ function has36(ext, s, e) {
 function dayPen(cfg, ctx, grid, d, detail) {
   const cv = cover(cfg, d);
   let m = 0, a = 0, n = 0;
-  for (let i = 0; i < grid.length; i++) { const c = grid[i][d]; if (c === 'M') m++; else if (c === 'A') a++; else if (c === 'N') n++; }
+  for (let i = 0; i < grid.length; i++) { if (cfg.team[i] && cfg.team[i].ghost) continue; const c = grid[i][d]; if (c === 'M') m++; else if (c === 'A') a++; else if (c === 'N') n++; }
   let hard = 0, soft = 0;
   const nMin = Math.min(cv.N, cfg.coverNMin != null ? cfg.coverNMin : cv.N);
   const aMin = Math.min(cv.A, cfg.coverAMin != null ? cfg.coverAMin : cv.A);
@@ -882,7 +894,7 @@ function evaluate(cfg, ctx, grid) {
 function covLevels(cfg, grid, d) {
   const cv = cover(cfg, d);
   let m = 0, a = 0, n = 0;
-  for (let i = 0; i < grid.length; i++) { const c = grid[i][d]; if (c === 'M') m++; else if (c === 'A') a++; else if (c === 'N') n++; }
+  for (let i = 0; i < grid.length; i++) { if (cfg.team[i] && cfg.team[i].ghost) continue; const c = grid[i][d]; if (c === 'M') m++; else if (c === 'A') a++; else if (c === 'N') n++; }
   const nMin = Math.min(cv.N, cfg.coverNMin != null ? cfg.coverNMin : cv.N);
   const aMin = Math.min(cv.A, cfg.coverAMin != null ? cfg.coverAMin : cv.A);
   const mWant = Math.max(cv.M, cfg.coverMWant != null ? cfg.coverMWant : cv.M);
@@ -920,6 +932,7 @@ function capacity(cfg) {
   }
   let have = 0;
   cfg.team.forEach(t => {
+    if (t.ghost) return; // planned as if not in the team
     const r = (cfg.req && cfg.req[t.name]) || {};
     const sick = Object.values(r).filter(c => c === 'S').length;
     const vac = Math.max(t.vacMin || 0, t.vacLocked || 0);
@@ -935,7 +948,7 @@ function solver(cfg, opts = {}) {
   const ctx = context(cfg);
   const { D } = ctx; const A = cfg.team.length;
   const R = rng(opts.seed || (Date.now() & 0xffffff));
-  const locked = cfg.team.map(t => { const r = (cfg.req && cfg.req[t.name]) || {}; return Array.from({ length: D }, (_, d) => (r[d + 1] && r[d + 1] !== 'W') ? r[d + 1] : null); }); // W = "wants to work that day", any shift: not locked, checked in agentPen
+  const locked = cfg.team.map(t => { const r = (cfg.req && cfg.req[t.name]) || {}; return Array.from({ length: D }, (_, d) => (r[d + 1] && r[d + 1] !== 'W' && r[d + 1] !== 'Z') ? r[d + 1] : null); }); // W = "wants to work that day", any shift: not locked, checked in agentPen
   const keep = opts.keep || null; // grid of cells to keep fixed (locks)
   const opts3 = cfg.team.map(t => ['M', 'A', 'N'].filter(c => t.allow[c]));
   function fresh() {
@@ -1498,15 +1511,18 @@ function cfg() {
   const prev = {}; team.people.forEach(p => prev[p.name] = prevTailFor(p.name));
   return {
     year: Y, month: M, norm: norm(), cover: team.cover, coverNMin: team.coverNMin != null ? team.coverNMin : Math.max(0, team.cover.N - 1), coverAMin: team.coverAMin != null ? team.coverAMin : Math.max(0, team.cover.A - 1), coverMMax: team.coverMMax != null ? team.coverMMax : Math.max(team.cover.M + 1, team.coverMWant != null ? team.coverMWant : 3), coverMWant: team.coverMWant != null ? team.coverMWant : 3, maxRun: team.maxRun, maxWeek: team.maxWeek, loneNight: team.loneNight || 'avoid', lateNight: team.lateNight || 'forbid',
-    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], nightMin: +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), vacMin: Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(month.req[p.name] || {}).filter(c => c === 'V').length })),
+    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], nightMin: +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', vacMin: Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(month.req[p.name] || {}).filter(c => c === 'V').length })),
     req: month.req, prev
   };
 }
+// agents planned "as if not in the team" this month: they still get shifts, but coverage is met without them. Admins only.
+const isGhost = name => isAdmin() && !!(month && month.ghost && month.ghost[name]);
+const covAt = (g, d, s) => g.reduce((x, r, i) => x + (r[d] === s && !isGhost(team.people[i] && team.people[i].name) ? 1 : 0), 0);
 function cellCode(name, d) { // d 1-based
   const r = month.req[name] && month.req[name][d];
-  if (r && r !== 'W') return { c: r, fixed: true };
+  if (r && r !== 'W' && r !== 'Z') return { c: r, fixed: true };
   const res = month.result && month.result[name];
-  return { c: res ? res[d - 1] : null, fixed: false, want: r === 'W' }; // W: wants to work, the generator picks the shift
+  return { c: res ? res[d - 1] : null, fixed: false, want: r === 'W', noN: r === 'Z' }; // W: wants to work, the generator picks the shift
 }
 function gridNow() { return team.people.map(p => Array.from({ length: D() }, (_, i) => cellCode(p.name, i + 1).c || 'O')); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
@@ -1549,7 +1565,7 @@ function render() {
   viewOrder().forEach(i => { const p = team.people[i];
     if (BY_ROLE) { const g = roleKey(p); if (g !== lastGrp) { lastGrp = g; const cnt = team.people.filter(q => roleKey(q) === g).length;
       h += `<tr class="grp" data-grp="${g}"><th class="name">${tr('grp.' + g)}<span class="gcount">${cnt}</span></th><td colspan="${showPrev + days + (SHOW_STATS ? 6 : 0)}">${!anyRole && canDrag ? `<span class="ghint">${tr('grp.hint')}</span>` : ''}</td></tr>`; } }
-    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button></th>`;
+    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn${isGhost(p.name) ? ' ghost' : ''}" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button>${isGhost(p.name) ? `<span class="ghtag" title="${esc(tr('gh.tagT'))}">${tr('gh.tag')}</span>` : ''}</th>`;
     const tail = prevTailFor(p.name);
     for (let k = showPrev; k >= 1; k--) {
       const c = tail[7 - k];
@@ -1561,9 +1577,9 @@ function render() {
       for (let q = -6; q <= days + 1; q++) { const c = q <= days ? codeAt(p.name, q) : null; const w = c === 'M' || c === 'A' || c === 'N' || c === 'V';
         if (w && st == null) st = q; if (!w && st != null) { if (q - st > mx) for (let z = Math.max(1, st); z < q; z++) longRun.add(z); st = null; } } }
     for (let d = 1; d <= days; d++) {
-      const { c, fixed, want } = cellCode(p.name, d); if (c) cnt[c]++;
+      const { c, fixed, want, noN } = cellCode(p.name, d); if (c) cnt[c]++;
       const w = ENGINE.dow(Y, M, d);
-      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}"><button class="cell ${c || 'empty'} ${fixed ? 'fixed' : ''}${want ? ' want' : ''}${(DAYLIKE(c) && codeAt(p.name, d - 1) === 'N') || (c === 'N' && DAYLIKE(codeAt(p.name, d + 1))) || longRun.has(d) || ((team.lateNight || 'forbid') === 'forbid' && ((c === 'N' && codeAt(p.name, d - 1) === 'A') || (c === 'A' && codeAt(p.name, d + 1) === 'N'))) ? ' clash' : ''}${changed.has(i + '-' + d) ? ' chg' : ''}" data-p="${i}" data-d="${d}" aria-label="${esc(tr('g.cell', { name: p.name, d, v: c ? LBL[c] : tr('g.empty') }))}${fixed ? tr('g.pinned') : ''}${want ? esc(tr('g.wantWork')) : ''}"${want ? ` title="${esc(tr('g.wantWork'))}"` : ''}>${c ? LBL[c] : want ? LBL.W : '·'}</button></td>`;
+      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}"><button class="cell ${c || 'empty'} ${fixed ? 'fixed' : ''}${want ? ' want' : ''}${noN ? ' nonight' : ''}${(DAYLIKE(c) && codeAt(p.name, d - 1) === 'N') || (c === 'N' && DAYLIKE(codeAt(p.name, d + 1))) || longRun.has(d) || ((team.lateNight || 'forbid') === 'forbid' && ((c === 'N' && codeAt(p.name, d - 1) === 'A') || (c === 'A' && codeAt(p.name, d + 1) === 'N'))) ? ' clash' : ''}${changed.has(i + '-' + d) ? ' chg' : ''}" data-p="${i}" data-d="${d}" aria-label="${esc(tr('g.cell', { name: p.name, d, v: c ? LBL[c] : tr('g.empty') }))}${fixed ? tr('g.pinned') : ''}${want ? esc(tr('g.wantWork')) : ''}"${want ? ` title="${esc(tr('g.wantWork'))}"` : ''}>${c ? LBL[c] : want ? LBL.W : '·'}</button></td>`;
     }
     const vmin = +((month.vacMin || {})[p.name]) || 0;
     const target = targetFor(p.name), worked = cnt.M + cnt.A + cnt.N + cnt.V + cnt.S;
@@ -1579,7 +1595,7 @@ function render() {
     h += `<tr class="cov"><th class="name">${LBL[s]}</th>`;
     for (let k = 0; k < showPrev; k++) { const pc = 'p' + (7 - (showPrev - k)); h += `<td class="prevc${selCol === pc ? ' csel' : ''}" data-col="${pc}"></td>`; }
     for (let d = 1; d <= days; d++) {
-      const c = g.reduce((a, r) => a + (r[d - 1] === s ? 1 : 0), 0);
+      const c = covAt(g, d - 1, s);
       const need = team.cover[s]; const lvl = month.result ? ENGINE.covLevels(cfgNow, g, d - 1)[s] : null; const short = lvl === 'bad' || lvl === 'warn';
       const w = ENGINE.dow(Y, M, d);
       h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${lvl === 'bad' ? ' short' : lvl === 'warn' ? ' short thin' : lvl === 'ok' ? ' good' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${month.result ? (short && !busy && ((s === 'N' && c < need) || (s === 'A' && c < need)) ? `<button class="covfix" data-s="${s}" data-d="${d}" title="${esc(tr('g.fill', { s: LBL[s], d }))}" aria-label="${esc(tr('g.fill', { s: LBL[s], d }))}">${c}</button>` : c) : ''}</td>`;
@@ -1641,8 +1657,8 @@ function renderStatus(extra) {
   if (month.result && month.imported) { const pr = ENGINE.problems(cfg(), gridNow(), true); el.className = 'status info'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.imported') + (pr.length ? `<details style="margin-top:6px"><summary>${tr('st.diffs', { n: pr.length })}</summary><ul>${pr.map(p => '<li>' + esc(p) + '</li>').join('')}</ul></details>` : ''); return; }
   if (!month.result) { el.className = 'status info'; el.innerHTML = tr('st.start'); return; }
   const probs = ENGINE.problems(cfg(), gridNow());
-  const g = gridNow(), thin = []; for (let d = 0; d < D(); d++) { const n = g.reduce((a, r) => a + (r[d] === 'N' ? 1 : 0), 0); if (n < team.cover.N) thin.push([d + 1, n]); }
-  const thinA = []; for (let d = 0; d < D(); d++) { const n = g.reduce((a, r) => a + (r[d] === 'A' ? 1 : 0), 0); if (n < team.cover.A) thinA.push(d + 1); }
+  const g = gridNow(), thin = []; for (let d = 0; d < D(); d++) { const n = covAt(g, d, 'N'); if (n < team.cover.N) thin.push([d + 1, n]); }
+  const thinA = []; for (let d = 0; d < D(); d++) { const n = covAt(g, d, 'A'); if (n < team.cover.A) thinA.push(d + 1); }
   const thinATxt = thinA.length ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.thinA', { n: thinA.length, days: thinA.map(x => x + '.' + String(M).padStart(2, '0')).join(', ') })) + '</span>' : '';
   const thinTxt = (thin.length ? ' <span style="display:block;margin-top:4px">' + esc(tr(thin.length === 1 ? 'st.thin1' : 'st.thin', { n: thin.length, m: thin[0][1], days: thin.map(x => x[0] + '.' + String(M).padStart(2, '0')).join(', ') })) + '</span>' : '') + thinATxt + capTxt();
   const warns = ENGINE.warnings(cfg(), gridNow());
@@ -1791,6 +1807,7 @@ function openPop(btn) {
   const pos = isPrev ? +btn.dataset.prev - 6 : d;
   const why = c => DAYLIKE(c) && codeAt(p.name, pos - 1) === 'N' ? tr('pop.noM') : c === 'N' && DAYLIKE(codeAt(p.name, pos + 1)) ? tr('pop.noN') : '';
   for (const [c, t] of opts) { const w = why(c); h += `<button role="menuitem" class="${c}" data-set="${c}" ${w ? `disabled title="${esc(w)}"` : ''}>${t}${w ? `<small>${w}</small>` : ''}</button>`; }
+  if (!isPrev) h += `<button role="menuitem" class="wide" data-set="Z">${tr('pop.Z')}<small>${tr('pop.ZSub')}</small></button>`;
   if (!isPrev) {
     const hasX = Object.values(month.req[p.name] || {}).includes('X');
     h += `<div class="sep2">${tr('pop.xHead')}</div>`;
@@ -1821,6 +1838,7 @@ function openPop(btn) {
     } else {
       month.req[p.name] = month.req[p.name] || {};
       if (v === 'clear') delete month.req[p.name][d];
+      else if (v === 'Z') { month.req[p.name][d] = 'Z'; if (month.result && month.result[p.name] && month.result[p.name][d - 1] === 'N') toast(tr('t.regen')); }
       else if (v === 'pin') month.req[p.name][d] = cur.c;
       else { month.req[p.name][d] = v; if (month.result && month.result[p.name]) month.result[p.name][d - 1] = v; }
     }
@@ -1847,7 +1865,49 @@ async function openMonth() {
   const [m, p] = await Promise.all([load(key(Y, M)), load(key(py, pm))]);
   month = Object.assign({ req: {}, result: null, norm: null, prevTail: {} }, m || {});
   prevMonth = p;
+  applyPresets();
   render();
+}
+
+// ---------- one-time preset: January 2027 requests + agent rules ----------
+// Added once, the first time an admin opens January 2027. Requests already entered by hand are never overwritten.
+const PRESETS = [{ id: 'jan27-v1', y: 2027, m: 1,
+  team: {
+    'Denis G': { allow: 'MN', prefer: '', nightMin: 9, nightMax: 11, wkend: 'work' },
+    'Martin': { allow: 'MAN', prefer: 'AN', nightMin: 8, nightMax: 10, wkend: 'one' },
+    'Mihaela': { allow: 'MA', prefer: 'MA', nightMin: 0, nightMax: 0 },
+    'Atanas': { allow: 'AN', prefer: 'AN', nightMin: 6, nightMax: 10 },
+    'Polina': { allow: 'MAN', prefer: 'MN', nightMin: 7, nightMax: 10 }
+  },
+  req: (y, m) => { const o = { 'Mihaela': { 25: 'O' }, 'Natalie': { 19: 'V', 20: 'V' }, 'Polina': { 18: 'Z', 19: 'O', 20: 'O' } };
+    for (let d = 1; d <= ENGINE.daysIn(y, m); d++) if (ENGINE.dow(y, m, d) >= 5) o['Mihaela'][d] = 'O';
+    return o; },
+  vacMin: { 'Atanas': 2 },
+  alias: { 'neli': 'Natalie', 'нели': 'Natalie', 'denis': 'Denis G' }
+}];
+function presetName(n, P) {
+  const names = team.people.map(p => p.name), low = x => String(x || '').trim().toLowerCase();
+  const hit = names.find(x => low(x) === low(n)) || names.find(x => low(x).split(' ')[0] === low(n).split(' ')[0]);
+  if (hit) return hit;
+  const a = P.alias[low(n)]; return a && names.find(x => low(x) === low(a)) || null;
+}
+function applyPresets() {
+  if (!isAdmin()) return;
+  for (const P of PRESETS) {
+    if (P.y !== Y || P.m !== M || (month.presets && month.presets[P.id])) continue;
+    const miss = new Set(); let n = 0, teamChanged = false;
+    for (const nm in P.team) { const h = presetName(nm, P); if (!h) { miss.add(nm); continue; } Object.assign(team.people.find(p => p.name === h), P.team[nm]); teamChanged = true; }
+    const rq = P.req(Y, M);
+    for (const nm in rq) { const h = presetName(nm, P); if (!h) { miss.add(nm); continue; }
+      const r = month.req[h] = month.req[h] || {};
+      for (const d in rq[nm]) if (r[d] == null) { r[d] = rq[nm][d]; n++; } }
+    month.vacMin = month.vacMin || {};
+    for (const nm in P.vacMin) { const h = presetName(nm, P); if (!h) { miss.add(nm); continue; } if (!month.vacMin[h]) month.vacMin[h] = P.vacMin[nm]; }
+    month.presets = Object.assign({}, month.presets, { [P.id]: true });
+    if (teamChanged) saveTeam();
+    saveMonth();
+    toast(tr('t.preset', { n }) + (miss.size ? ' ' + tr('t.presetMiss', { list: [...miss].join(', ') }) : ''));
+  }
 }
 
 // ---------- generate ----------
@@ -1864,7 +1924,7 @@ async function generate() {
     let r;
     do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / tries) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
     if (!best || r.best.score < best.score) best = r.best;
-    const thinN = best.grid[0] ? best.grid[0].some((_, d) => best.grid.reduce((n, r) => n + (r[d] === 'N' ? 1 : 0), 0) < c.cover.N) : false;
+    const thinN = best.grid[0] ? best.grid[0].some((_, d) => covAt(best.grid, d, 'N') < c.cover.N) : false;
     if (t === tries - 1 && tries < 8 && (ENGINE.problems(c, best.grid).length || thinN)) tries++; // a rule is still broken or a night is short: keep searching, up to 8 rounds
   }
   month.result = {}; team.people.forEach((p, i) => month.result[p.name] = best.grid[i]);
@@ -1882,7 +1942,7 @@ var changed = new Set(); // "row-day" of cells the last repair moved
 function shortList(g) { // ["N-3", ...] shift-day pairs that are below the wanted number
   const out = new Set(), mMax = team.coverMMax != null ? team.coverMMax : team.cover.M + 1;
   for (let d = 0; d < D(); d++) for (const s of ['M', 'A', 'N']) {
-    const n = g.reduce((x, r) => x + (r[d] === s ? 1 : 0), 0), need = team.cover[s];
+    const n = covAt(g, d, s), need = team.cover[s];
     if (s === 'N' ? n !== need : n < need || (s === 'M' && n > mMax)) out.add(s + '-' + (d + 1));
   }
   return out;
@@ -1946,7 +2006,7 @@ async function doExport() {
 function renderTeam() {
   const c = team.cover;
   $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid';
-  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
+  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
   const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${tr(lbl)}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
   team.people.forEach((p, i) => {
     const chip = (s, kind) => {
@@ -1962,6 +2022,7 @@ function renderTeam() {
       ${whenSel(i, 'nightHalf', p.nightHalf, 'team.nightWhen')}
       ${whenSel(i, 'mHalf', p.mHalf, 'team.dayWhen')}
       ${whenSel(i, 'aHalf', p.aHalf, 'team.aftWhen')}
+      <td><select data-i="${i}" data-f="wkend" aria-label="${tr('team.wkend')}">${[['', 'wk.any'], ['work', 'wk.work'], ['one', 'wk.one'], ['off', 'wk.off']].map(([k, t]) => `<option value="${k}" ${(p.wkend || '') === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>
       <td><div class="rng"><input type="number" min="1" max="7" value="${p.blockMin}" data-i="${i}" data-f="blockMin" aria-label="${tr('team.blockMin')}">–<input type="number" min="1" max="7" value="${p.blockMax}" data-i="${i}" data-f="blockMax" aria-label="${tr('team.blockMax')}"></div></td>
       <td><button class="rowbtn" data-del="${i}" aria-label="${esc(tr('team.remove', { name: p.name }))}">✕</button></td></tr>`;
   });
@@ -1989,11 +2050,11 @@ $('#teamtbl').addEventListener('change', e => {
   const p = team.people[+t.dataset.i]; const f = t.dataset.f;
   if (f === 'name') {
     const old = p.name, nw = t.value.trim();
-    if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
+    if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin, month.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     if (old && nw && old !== nw && team.posOrder) team.posOrder = team.posOrder.map(x => x === old ? nw : x);
     p.name = nw; saveMonth();
   } else if (f === 'role') { p.role = t.value; if (month) render(); }
-  else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
+  else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer' || f === 'wkend') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
   saveTeam();
 });
 $('#addp').addEventListener('click', () => { team.people.push(DEF_PERSON()); saveTeam(); renderTeam(); const ins = document.querySelectorAll('#teamtbl input[data-f=name]'); ins[ins.length - 1].focus(); });
@@ -3003,8 +3064,19 @@ function openHours(i) {
   if (sick) h += `<tr><td>${tr('h.sick')}</td><td>${sick}</td><td></td><td></td></tr>`;
   if (out) h += `<tr><td>${tr('h.x')}</td><td>${out}</td><td></td><td></td></tr>`;
   h += `</tbody></table><p class="hint" style="margin-top:12px">${month.result ? '' : tr('h.notGen') + ' '}${tr('h.note')}</p>`;
+  if (isAdmin()) { const on = isGhost(p.name), nm = esc(p.name || '—');
+    h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-ghost="${i}" ${busy ? 'disabled' : ''}>${tr(on ? 'gh.btnOff' : 'gh.btnOn', { name: nm })}</button><p class="hint">${tr('gh.hint', { name: nm })}</p></div>`; }
   $('#hoursBody').innerHTML = h; $('#hoursBg').hidden = false; $('#hoursX').focus();
 }
+$('#hoursBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-ghost]'); if (!b || !isAdmin() || busy) return;
+  const p = team.people[+b.dataset.ghost]; if (!p) return;
+  month.ghost = month.ghost || {};
+  const on = !month.ghost[p.name];
+  if (on) month.ghost[p.name] = true; else delete month.ghost[p.name];
+  saveMonth(); render(); openHours(+b.dataset.ghost);
+  toast(tr(on ? 't.ghOn' : 't.ghOff', { name: p.name }));
+});
 function closeHours() { $('#hoursBg').hidden = true; const b = hoursFor != null && document.querySelector(`.namebtn[data-hours="${hoursFor}"]`); hoursFor = null; b && b.focus(); }
 document.addEventListener('click', e => { const b = e.target.closest('.namebtn'); if (b) { e.stopPropagation(); closePop(); openHours(+b.dataset.hours); } }, true);
 $('#hoursX').addEventListener('click', closeHours);
