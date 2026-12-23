@@ -163,7 +163,7 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .accadd{display:flex;gap:8px}.accadd input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
 .robadge{font-size:12.5px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
 /* viewers: the schedule only, nothing that changes it */
-.ro-view #gen,.ro-view #fix,.ro-view #mailBtn,.ro-view #vacBtn,.ro-view #importX,.ro-view #clearRes,.ro-view #clearReq,.ro-view #normAuto,.ro-view .vgroup{display:none!important}
+.ro-view #gen,.ro-view #genFrom,.ro-view #saveVar,.ro-view #varbar,.ro-view #fix,.ro-view #mailBtn,.ro-view #vacBtn,.ro-view #importX,.ro-view #clearRes,.ro-view #clearReq,.ro-view #normAuto,.ro-view .vgroup{display:none!important}
 .ro-view .cell,.ro-view .covfix{cursor:default}
 .hint{color:var(--muted);font-size:13.5px;max-width:75ch;margin:4px 0 12px}
 .rules{display:flex;flex-wrap:wrap;gap:14px 28px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -367,6 +367,30 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 .catdoor.open .dpanel{transform:rotateY(-112deg)}
 :root[data-xmas] .catdoor .dpanel::after{content:"";position:absolute;left:50%;top:24%;width:44%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 86%,#d0182e 0 12%,transparent 13%),radial-gradient(circle,transparent 40%,#1d7a3e 42%,#2fa457 56%,#176431 68%,transparent 70%)}
 @keyframes doorIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* new agents: baby blue on the site only, the bar on the left keeps the usual shift colour */
+:root{--newb:#89CFF0;--newb-ink:#0B2B40;--pre:#D3D8DE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pre:#3A414B}}
+:root[data-theme="dark"],:root[data-skin="obsidian"],:root[data-skin="midnight"],:root[data-skin="betty"]{--pre:#3A3E45}
+.cell.newb.M,.cell.newb.A,.cell.newb.N{background:linear-gradient(90deg,var(--nbar) 0 4px,var(--newb) 4px);color:var(--newb-ink)}
+.cell.newb.M{--nbar:#1E8FC4}.cell.newb.A{--nbar:#F5C300}.cell.newb.N{--nbar:#7A5FE0}
+.cell.newb.O,.cell.newb.empty{background:color-mix(in srgb,var(--newb) 20%,transparent)}
+.newtag{display:inline-block;margin-left:5px;font-size:10px;line-height:1;padding:2px 5px;border-radius:5px;background:var(--newb);color:var(--newb-ink);vertical-align:middle}
+.cell.pre{background:var(--pre);cursor:default}
+.varbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.varbar .vh{font-size:13px;color:var(--muted);margin-right:2px}
+.vchip{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;cursor:pointer;text-align:left;line-height:1.25}
+.vchip b{display:block;font-size:13.5px;font-weight:600}.vchip small{font-size:11.5px;color:var(--muted)}
+.vchip[aria-pressed="true"]{border-color:var(--glow);box-shadow:inset 0 0 0 1px var(--glow)}
+.vchip:disabled{opacity:.5;cursor:default}
+.vact{display:flex;flex-wrap:wrap;gap:6px}
+.btn.sm{padding:6px 11px;font-size:13px}
+.frm .fl{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.frm .fl>span{color:var(--muted)}
+.frm input[type=text],.frm input[type=date],.frm select,.teamtbl input[type=date]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.teamtbl input[type=date]{width:142px;padding:5px 8px;background:var(--surface)}
+.frm .hint{margin:4px 0 12px}.frm .ck{display:flex;align-items:center;gap:8px;font-size:14px}
+.frm .ferr{color:var(--bad);font-size:13.5px;margin:8px 0 0;min-height:1.3em}
+.fbtn{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .cell.batted{animation:cellbat .42s ease-out}
 @keyframes cellbat{0%{transform:none}30%{transform:rotate(-7deg) translateX(-2px)}65%{transform:rotate(4deg) translateX(1px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.catdoor .dpanel{transition:none}.cell.batted{animation:none}}
@@ -390,6 +414,8 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
     <div class="spacer"></div>
     <button class="btn primary" id="gen" data-i18n="btn.gen">Генерирай</button>
     <button class="btn" id="fix" disabled data-i18n="btn.fix" data-i18n-attr="title:btn.fixTitle" title="Запазва графика и сменя само смените, които нарушават правило">Поправи текущия</button>
+    <button class="btn" id="genFrom" disabled data-i18n="gf.btn">Генерирай от дата…</button>
+    <button class="btn" id="saveVar" disabled data-i18n="va.save" data-i18n-attr="title:va.saveT">Запази текущия</button>
     <button class="btn" id="export" disabled data-i18n="btn.export">Свали Excel</button>
     <span class="skinwrap"><button class="btn skinbtn" id="skinBtn" aria-haspopup="true" data-i18n-attr="aria-label:btn.theme"><span class="dots" id="skinDots"></span><span data-i18n="btn.theme">Тема</span></button><button class="pawbtn" id="pawBtn" type="button" aria-pressed="false"><span aria-hidden="true">🐾</span></button></span>
     <button class="btn skinbtn" id="langBtn" aria-haspopup="true" data-i18n-attr="aria-label:btn.lang"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="langShort">BG</span></button>
@@ -423,7 +449,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
     <div class="bar">
       <label><span data-i18n="bar.norm">Работни дни</span> <input class="num" id="norm" type="number" min="0" max="31"></label>
       <button class="btn" id="normAuto" style="padding:5px 10px;font-size:13px" hidden data-i18n="bar.normAuto">Изчисли автоматично</button>
-      <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--m)"></i>07-16</span><span><i class="sw" style="background:var(--a)"></i>15-00</span><span><i class="sw" style="background:var(--n)"></i>23-07</span><span><i class="sw" style="background:var(--v)"></i><span data-i18n="leg.V">Отпуск</span></span><span><i class="sw" style="background:var(--s)"></i><span data-i18n="leg.S">SL – болничен</span></span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i><span data-i18n="leg.X">Не е в екипа</span></span><span data-i18n="leg.pin">● закачено</span></div>
+      <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--m)"></i>07-16</span><span><i class="sw" style="background:var(--a)"></i>15-00</span><span><i class="sw" style="background:var(--n)"></i>23-07</span><span><i class="sw" style="background:var(--v)"></i><span data-i18n="leg.V">Отпуск</span></span><span><i class="sw" style="background:var(--s)"></i><span data-i18n="leg.S">SL – болничен</span></span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i><span data-i18n="leg.X">Не е в екипа</span></span><span id="legNew" hidden><i class="sw" style="background:var(--newb)"></i><span data-i18n="leg.new">Нов (30 дни)</span></span><span data-i18n="leg.pin">● закачено</span></div>
       <button class="tgl" id="statsTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.stats">Статистика</span></button>
       <button class="tgl" id="prevTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.prevDays">Предишни дни</span></button>
       <button class="tgl" id="roleTgl" type="button" role="switch" aria-checked="false"><i></i><span data-i18n="g.byRole">По позиция</span></button>
@@ -434,6 +460,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <button class="btn" id="clearRes" style="padding:5px 10px;font-size:13px" data-i18n="bar.clearRes">Изчисти генерираното</button>
       <button class="btn" id="clearReq" style="padding:5px 10px;font-size:13px" data-i18n="bar.clearReq">Махни всички ръчни промени</button>
     </div>
+    <div class="varbar" id="varbar" hidden></div>
     <div class="gridbox" id="grid"></div>
     <div class="status info" id="status" role="status" aria-live="polite"></div>
   </section>
@@ -451,6 +478,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <label><span data-i18n="rules.lone">Самотни нощни (една 23-07 сама)</span> <select id="loneNight" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.late">15-00 → 23-07 на следващия ден</span> <select id="lateNight" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.nightAft">23-07 → почивен ден → 15-00 (само 32 ч почивка)</span> <select id="nightAft" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
+      <label><span data-i18n="rules.mentor">Нов агент (първите 30 дни) на смяна без Senior</span> <select id="mentor" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.maxWeek">Максимум дни в седмица (Пн–Нд)</span> <input class="num" id="maxWeek" type="number" min="1" max="7"></label>
     </div>
     <p class="hint" data-i18n="rules.hint">Винаги се спазват: поне 36 часа почивка всяка седмица, без 15-00 → 07-16, без 07-16 → 23-07 и без нощна → 07-16 или 15-00 на следващия ден. След нощна има поне 2 пълни почивни дни преди 07-16 (без „фалшив“ почивен ден). Отпуските и болничните (SL) се броят към работните дни, както в Excel-а. Дните, в които човек не е в екипа, намаляват нормата му с работните дни от този период.</p>
@@ -483,6 +511,7 @@ const TEMPLATE_B64 = "UEsDBBQAAAAIAAAAIQB0NlqmawEAAIQFAAATAAAAW0NvbnRlbnRfVHlwZX
 const I18N = (() => {
 const D = {
 bg: {
+  "nw.title": "Нов човек в екипа", "nw.sub": "Дните преди тази дата излизат в сиво, не се попълват и не се броят.", "nw.start": "Започва на", "nw.shifts": "Може да работи", "nw.add": "Добави", "nw.cancel": "Отказ", "nw.needName": "Напиши име.", "nw.dup": "Вече има човек с това име.", "nw.needDate": "Избери от коя дата започва.", "nw.needShift": "Избери поне една смяна.", "nw.added": "{name} е добавен и започва на {d}.", "nw.tag": "нов", "nw.tagT": "Нов в екипа до {d} (първите 30 дни)", "nw.pre": "{name} започва на {d}", "team.start": "Започва", "leg.new": "Нов (30 дни)", "rules.mentor": "Нов агент (първите 30 дни) на смяна без Senior", "e.mentor": "{name} е без Senior на {s}, {d}-ви", "st.noSenior": "Няма зададени Senior-и. Избери позиция в „Екип и правила“, за да бъде новият човек на смяна със Senior.", "gf.btn": "Генерирай от дата…", "gf.title": "Генерирай само от дата нататък", "gf.sub": "Всичко преди тази дата остава точно както е. Ръчно закачените смени, отпуските и заявките след нея също не се пипат.", "gf.from": "От дата", "gf.to": "до края на месеца", "gf.save": "Първо запази текущия като вариант", "gf.go": "Генерирай", "gf.done": "Готово, сменени са {n} клетки от {d} нататък (с пунктир).", "gf.none": "Не намерих по-добро подреждане от {d} нататък. Графикът остава същият.", "gf.cmp": "Непълни смени от {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Запази текущия", "va.saveT": "Запазва графика временно като вариант, за да можеш да генерираш нов и после да избереш", "va.h": "Варианти", "va.cur": "Текущ", "va.name": "Вариант {n}", "va.saved": "Запазено като „{name}“.", "va.same": "Текущият вече е запазен като „{name}“.", "va.max": "Има вече {n} варианта. Изтрий някой, за да запазиш нов.", "va.gaps": "непълни: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "Преглеждаш „{name}“. Екипът още вижда текущия график.", "va.use": "Направи го текущ", "va.keep": "Остави този, изтрий другите", "va.ren": "Преименувай", "va.del": "Изтрий", "va.renQ": "Ново име на варианта:", "va.delQ": "Да изтрия ли „{name}“?", "va.keepQ": "Остава „{name}“. Всички други варианти се изтриват ({n}). Продължавам ли?", "va.used": "„{name}“ вече е текущият график.", "va.usedBk": "„{name}“ вече е текущият график. Предишният е запазен като „{old}“.", "va.kept": "Остана „{name}“.", "va.auto": "Предишен {t}",
   brand: 'График на Risk екипа',
   _name: 'Български', _short: 'BG', _html: 'bg',
   title: 'График – Risk екип',
@@ -507,7 +536,7 @@ bg: {
   'team.up': 'Нагоре', 'team.nightMin': 'Минимум нощни', 'team.nightMax': 'Максимум нощни', 'team.blockMin': 'Минимум поредни нощни', 'team.blockMax': 'Максимум поредни нощни',
   'team.remove': 'Премахни {name}', 'team.removeQ': 'Да премахна ли {name}?', 'team.thisRow': 'този ред', 'team.any': 'няма значение', 'team.and': 'и',
   'team.whenAny': 'през целия месец', 'team.whenEnd': 'в края на месеца', 'team.whenStart': 'в началото',
-  'team.over1': 'Excel шаблонът има 13 реда – 1 човек няма да влезе в експорта.', 'team.overN': 'Excel шаблонът има 13 реда – {n} души няма да влязат в експорта.',
+  'team.over1': 'Excel шаблонът има 16 реда – 1 човек няма да влезе в експорта.', 'team.overN': 'Excel шаблонът има 16 реда – {n} души няма да влязат в експорта.',
   'code.O': 'почивка', 'code.V': 'отпуск', 'code.S': 'болничен', 'code.X': 'не е в екипа',
   'lbl.V': 'Отп.',
   'dayN': '{d}-ви', 'prevEnd': 'края на миналия месец',
@@ -535,7 +564,7 @@ bg: {
   'pop.xHead': 'Не е в екипа през част от месеца', 'pop.join': 'Започва на {d}-ви', 'pop.joinSub': 'преди това – не е в екипа', 'pop.leave': 'Последен ден {d}-ви', 'pop.leaveSub': 'след това – не е в екипа',
   'pop.clearX': 'Махни „не е в екипа“ за целия месец', 'pop.pin': 'Закачи', 'pop.pinSub': 'остава при ново генериране', 'pop.dunno': 'Не знам', 'pop.auto': 'Остави на програмата',
   't.regen': 'Готово. Натисни „Генерирай“, за да се преразпределят смените.', 't.saveFail': 'Не успях да запазя: {e}', 't.noName': 'Има човек без име в „Екип и правила“.',
-  't.notAll': 'Не можах да спазя всичко – виж списъка отдолу.', 't.max13': 'Шаблонът е за 13 души – първите 13 ще влязат в Excel.', 't.downloaded': 'Свален: {f}', 't.dlFail': 'Не успях да сваля файла: {e}',
+  't.notAll': 'Не можах да спазя всичко – виж списъка отдолу.', 't.max13': 'Шаблонът е за 16 души – първите 16 ще влязат в Excel.', 't.downloaded': 'Свален: {f}', 't.dlFail': 'Не успях да сваля файла: {e}',
   'c.clearRes': 'Да изтрия ли генерирания график за месеца? Закачените клетки остават.',
   'c.clearReq': 'Да махна ли всички ръчни промени за {m} ({n})? Това включва и отпуските, болничните и „не е в екипа“. Тези клетки остават празни до следващото „Генерирай“.',
   't.noReq': 'Няма ръчни промени за този месец.', 't.reqCleared': 'Махнати ръчни промени: {n}. Натисни „Генерирай“, за да се попълнят празните клетки.',
@@ -548,6 +577,7 @@ bg: {
   'h.notGen': 'Графикът за месеца още не е генериран – броят се само попълнените клетки.'
 },
 en: {
+  "nw.title": "New person in the team", "nw.sub": "Days before this date are greyed out, stay blank and don't count.", "nw.start": "Starts on", "nw.shifts": "Can work", "nw.add": "Add", "nw.cancel": "Cancel", "nw.needName": "Enter a name.", "nw.dup": "Someone with this name already exists.", "nw.needDate": "Choose the start date.", "nw.needShift": "Choose at least one shift.", "nw.added": "{name} is added and starts on {d}.", "nw.tag": "new", "nw.tagT": "New in the team until {d} (first 30 days)", "nw.pre": "{name} starts on {d}", "team.start": "Starts", "leg.new": "New (30 days)", "rules.mentor": "New agent (first 30 days) on a shift without a Senior", "e.mentor": "{name} has no Senior on {s}, day {d}", "st.noSenior": "No Seniors are set. Choose positions in \"Team & rules\" so the new person is placed with a Senior.", "gf.btn": "Generate from date…", "gf.title": "Generate from a date onwards", "gf.sub": "Everything before this date stays exactly as it is. Pinned shifts, vacations and requests after it are not touched either.", "gf.from": "From", "gf.to": "to the end of the month", "gf.save": "Save the current one as a version first", "gf.go": "Generate", "gf.done": "Done, {n} cells changed from {d} onwards (dashed outline).", "gf.none": "Couldn't find a better arrangement from {d} onwards. The schedule stays the same.", "gf.cmp": "Short shifts from {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Save current", "va.saveT": "Temporarily saves the schedule as a version, so you can generate a new one and choose later", "va.h": "Versions", "va.cur": "Current", "va.name": "Version {n}", "va.saved": "Saved as \"{name}\".", "va.same": "The current one is already saved as \"{name}\".", "va.max": "There are already {n} versions. Delete one to save a new one.", "va.gaps": "short: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "You are viewing \"{name}\". The team still sees the current schedule.", "va.use": "Make it current", "va.keep": "Keep this, delete the others", "va.ren": "Rename", "va.del": "Delete", "va.renQ": "New name for the version:", "va.delQ": "Delete \"{name}\"?", "va.keepQ": "\"{name}\" stays. All other versions are deleted ({n}). Continue?", "va.used": "\"{name}\" is now the current schedule.", "va.usedBk": "\"{name}\" is now the current schedule. The previous one is saved as \"{old}\".", "va.kept": "\"{name}\" was kept.", "va.auto": "Previous {t}",
   brand: 'Risk team schedule',
   _name: 'English', _short: 'EN', _html: 'en',
   title: 'Schedule – Risk team',
@@ -572,7 +602,7 @@ en: {
   'team.up': 'Up', 'team.nightMin': 'Minimum nights', 'team.nightMax': 'Maximum nights', 'team.blockMin': 'Minimum nights in a row', 'team.blockMax': 'Maximum nights in a row',
   'team.remove': 'Remove {name}', 'team.removeQ': 'Remove {name}?', 'team.thisRow': 'this row', 'team.any': 'no preference', 'team.and': 'and',
   'team.whenAny': 'all month', 'team.whenEnd': 'at the end of the month', 'team.whenStart': 'at the start',
-  'team.over1': "The Excel template has 13 rows – 1 person won't be in the export.", 'team.overN': "The Excel template has 13 rows – {n} people won't be in the export.",
+  'team.over1': "The Excel template has 16 rows – 1 person won't be in the export.", 'team.overN': "The Excel template has 16 rows – {n} people won't be in the export.",
   'code.O': 'day off', 'code.V': 'vacation', 'code.S': 'sick leave', 'code.X': 'not in the team',
   'lbl.V': 'Vac.',
   'dayN': 'day {d}', 'prevEnd': 'the end of last month',
@@ -600,7 +630,7 @@ en: {
   'pop.xHead': 'Not in the team for part of the month', 'pop.join': 'Starts on day {d}', 'pop.joinSub': 'before that – not in the team', 'pop.leave': 'Last day: {d}', 'pop.leaveSub': 'after that – not in the team',
   'pop.clearX': 'Remove "not in the team" for the whole month', 'pop.pin': 'Pin', 'pop.pinSub': 'kept when generating again', 'pop.dunno': "Don't know", 'pop.auto': 'Leave it to the program',
   't.regen': 'Done. Press "Generate" to redistribute the shifts.', 't.saveFail': "Couldn't save: {e}", 't.noName': 'Someone in "Team and rules" has no name.',
-  't.notAll': "Couldn't meet every rule – see the list below.", 't.max13': 'The template is for 13 people – the first 13 go into the Excel.', 't.downloaded': 'Downloaded: {f}', 't.dlFail': "Couldn't download the file: {e}",
+  't.notAll': "Couldn't meet every rule – see the list below.", 't.max13': 'The template is for 16 people – the first 16 go into the Excel.', 't.downloaded': 'Downloaded: {f}', 't.dlFail': "Couldn't download the file: {e}",
   'c.clearRes': "Delete this month's generated schedule? Pinned cells stay.",
   'c.clearReq': 'Remove all manual changes for {m} ({n})? This includes vacations, sick leave and "not in the team". Those cells stay empty until you press "Generate" again.',
   't.noReq': 'There are no manual changes this month.', 't.reqCleared': 'Manual changes removed: {n}. Press "Generate" to fill the empty cells.',
@@ -613,6 +643,7 @@ en: {
   'h.notGen': "This month's schedule isn't generated yet – only filled-in cells are counted."
 },
 el: {
+  "nw.title": "Νέο άτομο στην ομάδα", "nw.sub": "Οι ημέρες πριν από αυτή την ημερομηνία είναι γκρι, μένουν κενές και δεν μετράνε.", "nw.start": "Ξεκινά στις", "nw.shifts": "Μπορεί να δουλέψει", "nw.add": "Προσθήκη", "nw.cancel": "Άκυρο", "nw.needName": "Γράψτε όνομα.", "nw.dup": "Υπάρχει ήδη άτομο με αυτό το όνομα.", "nw.needDate": "Επιλέξτε ημερομηνία έναρξης.", "nw.needShift": "Επιλέξτε τουλάχιστον μία βάρδια.", "nw.added": "Προστέθηκε: {name}, ξεκινά στις {d}.", "nw.tag": "νέο", "nw.tagT": "Νέο άτομο έως {d} (πρώτες 30 ημέρες)", "nw.pre": "{name}: ξεκινά στις {d}", "team.start": "Ξεκινά", "leg.new": "Νέο (30 ημέρες)", "rules.mentor": "Νέο άτομο (πρώτες 30 ημέρες) σε βάρδια χωρίς Senior", "e.mentor": "{name}: χωρίς Senior στο {s}, ημέρα {d}", "st.noSenior": "Δεν έχουν οριστεί Senior. Ορίστε θέσεις στο «Ομάδα και κανόνες».", "gf.btn": "Δημιουργία από ημερομηνία…", "gf.title": "Δημιουργία από μια ημερομηνία και μετά", "gf.sub": "Ό,τι είναι πριν από την ημερομηνία μένει ακριβώς ως έχει. Οι καρφιτσωμένες βάρδιες, οι άδειες και τα αιτήματα μετά επίσης δεν αλλάζουν.", "gf.from": "Από", "gf.to": "έως το τέλος του μήνα", "gf.save": "Πρώτα αποθήκευση του τρέχοντος ως έκδοση", "gf.go": "Δημιουργία", "gf.done": "Έτοιμο, άλλαξαν {n} κελιά από {d} και μετά (διακεκομμένο περίγραμμα).", "gf.none": "Δεν βρέθηκε καλύτερη διάταξη από {d} και μετά. Το πρόγραμμα μένει ίδιο.", "gf.cmp": "Ελλιπείς βάρδιες από {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Αποθήκευση τρέχοντος", "va.saveT": "Αποθηκεύει προσωρινά το πρόγραμμα ως έκδοση, για να διαλέξετε αργότερα", "va.h": "Εκδόσεις", "va.cur": "Τρέχον", "va.name": "Έκδοση {n}", "va.saved": "Αποθηκεύτηκε ως «{name}».", "va.same": "Το τρέχον είναι ήδη αποθηκευμένο ως «{name}».", "va.max": "Υπάρχουν ήδη {n} εκδόσεις. Διαγράψτε μία για νέα.", "va.gaps": "ελλείψεις: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "Βλέπετε «{name}». Η ομάδα βλέπει ακόμη το τρέχον πρόγραμμα.", "va.use": "Ορισμός ως τρέχον", "va.keep": "Κράτα αυτό, διάγραψε τα άλλα", "va.ren": "Μετονομασία", "va.del": "Διαγραφή", "va.renQ": "Νέο όνομα έκδοσης:", "va.delQ": "Διαγραφή «{name}»;", "va.keepQ": "Μένει «{name}». Όλες οι άλλες εκδόσεις διαγράφονται ({n}). Συνέχεια;", "va.used": "«{name}» είναι τώρα το τρέχον πρόγραμμα.", "va.usedBk": "«{name}» είναι τώρα το τρέχον πρόγραμμα. Το προηγούμενο αποθηκεύτηκε ως «{old}».", "va.kept": "Έμεινε «{name}».", "va.auto": "Προηγούμενο {t}",
   brand: 'Πρόγραμμα ομάδας Risk',
   _name: 'Ελληνικά', _short: 'ΕΛ', _html: 'el',
   title: 'Πρόγραμμα – Ομάδα Risk',
@@ -637,7 +668,7 @@ el: {
   'team.up': 'Πάνω', 'team.nightMin': 'Ελάχιστες νυχτερινές', 'team.nightMax': 'Μέγιστες νυχτερινές', 'team.blockMin': 'Ελάχιστες συνεχόμενες νυχτερινές', 'team.blockMax': 'Μέγιστες συνεχόμενες νυχτερινές',
   'team.remove': 'Αφαίρεση {name}', 'team.removeQ': 'Να αφαιρεθεί: {name};', 'team.thisRow': 'αυτή η γραμμή', 'team.any': 'αδιάφορο', 'team.and': 'και',
   'team.whenAny': 'όλο τον μήνα', 'team.whenEnd': 'στο τέλος του μήνα', 'team.whenStart': 'στην αρχή',
-  'team.over1': 'Το πρότυπο Excel έχει 13 γραμμές – 1 άτομο δεν θα μπει στην εξαγωγή.', 'team.overN': 'Το πρότυπο Excel έχει 13 γραμμές – {n} άτομα δεν θα μπουν στην εξαγωγή.',
+  'team.over1': 'Το πρότυπο Excel έχει 16 γραμμές – 1 άτομο δεν θα μπει στην εξαγωγή.', 'team.overN': 'Το πρότυπο Excel έχει 16 γραμμές – {n} άτομα δεν θα μπουν στην εξαγωγή.',
   'code.O': 'ρεπό', 'code.V': 'άδεια', 'code.S': 'αναρρωτική', 'code.X': 'εκτός ομάδας',
   'lbl.V': 'Άδ.',
   'dayN': '{d}η', 'prevEnd': 'το τέλος του προηγούμενου μήνα',
@@ -665,7 +696,7 @@ el: {
   'pop.xHead': 'Εκτός ομάδας για μέρος του μήνα', 'pop.join': 'Ξεκινά στις {d}', 'pop.joinSub': 'πριν – εκτός ομάδας', 'pop.leave': 'Τελευταία μέρα: {d}', 'pop.leaveSub': 'μετά – εκτός ομάδας',
   'pop.clearX': 'Αφαίρεση «εκτός ομάδας» για όλο τον μήνα', 'pop.pin': 'Καρφίτσωμα', 'pop.pinSub': 'μένει σε νέα δημιουργία', 'pop.dunno': 'Δεν ξέρω', 'pop.auto': 'Άφησέ το στο πρόγραμμα',
   't.regen': 'Έτοιμο. Πατήστε «Δημιουργία» για ανακατανομή των βαρδιών.', 't.saveFail': 'Αποτυχία αποθήκευσης: {e}', 't.noName': 'Υπάρχει άτομο χωρίς όνομα στο «Ομάδα και κανόνες».',
-  't.notAll': 'Δεν τηρήθηκαν όλοι οι κανόνες – δείτε τη λίστα παρακάτω.', 't.max13': 'Το πρότυπο είναι για 13 άτομα – στο Excel μπαίνουν τα πρώτα 13.', 't.downloaded': 'Λήψη: {f}', 't.dlFail': 'Αποτυχία λήψης αρχείου: {e}',
+  't.notAll': 'Δεν τηρήθηκαν όλοι οι κανόνες – δείτε τη λίστα παρακάτω.', 't.max13': 'Το πρότυπο είναι για 16 άτομα – στο Excel μπαίνουν τα πρώτα 16.', 't.downloaded': 'Λήψη: {f}', 't.dlFail': 'Αποτυχία λήψης αρχείου: {e}',
   'c.clearRes': 'Διαγραφή του παραγόμενου προγράμματος του μήνα; Τα καρφιτσωμένα κελιά παραμένουν.',
   'c.clearReq': 'Αφαίρεση όλων των χειροκίνητων αλλαγών για {m} ({n}); Περιλαμβάνονται άδειες, αναρρωτικές και «εκτός ομάδας». Αυτά τα κελιά μένουν κενά μέχρι την επόμενη «Δημιουργία».',
   't.noReq': 'Δεν υπάρχουν χειροκίνητες αλλαγές αυτόν τον μήνα.', 't.reqCleared': 'Αφαιρέθηκαν χειροκίνητες αλλαγές: {n}. Πατήστε «Δημιουργία» για να συμπληρωθούν τα κενά κελιά.',
@@ -887,11 +918,28 @@ function dayPen(cfg, ctx, grid, d, detail) {
     if (f === 'N' && n !== cv.N) hard += Math.abs(cv.N - n);
     if (f === 'A' && a < cv.A) hard += cv.A - a;
   }
+  if (cfg.anyFresh) for (const i of mentorGaps(cfg, grid, d)) {
+    if (cfg.mentor === 'forbid') { hard++; detail && detail.push(tr('e.mentor', { name: cfg.team[i].name, s: L(grid[i][d]), d: d + 1 })); }
+    else soft += 1500;
+  }
   // extras
   const exM = Math.max(0, m - mWant), exA = Math.max(0, a - cv.A);
   if (ctx.weekend[d]) soft += 4 * (exM + exA);
   soft += 2 * exA + 20 * exM + exM * exM * 10 + exA * exA * 2;
   return [hard, soft];
+}
+
+// new agents (first 30 days) working day d (0-based) on a shift with no Senior on it
+function mentorGaps(cfg, grid, d) {
+  const out = [];
+  if (cfg.mentor === 'allow' || !cfg.team.some(t => t.senior)) return out;
+  for (let i = 0; i < grid.length; i++) {
+    const t = cfg.team[i]; if (!t.fresh || !t.fresh[d] || !WORK(grid[i][d])) continue;
+    let ok = false;
+    for (let j = 0; j < grid.length && !ok; j++) if (j !== i && cfg.team[j].senior && !cfg.team[j].ghost && !(cfg.team[j].fresh && cfg.team[j].fresh[d]) && grid[j][d] === grid[i][d]) ok = true;
+    if (!ok) out.push(i);
+  }
+  return out;
 }
 
 function evaluate(cfg, ctx, grid) {
@@ -922,6 +970,7 @@ function covLevels(cfg, grid, d) {
 function warnings(cfg, grid) {
   const ctx = context(cfg); const out = [];
   for (let a = 0; a < grid.length; a++) agentPen(cfg, ctx, a, grid[a], null, out);
+  if (cfg.anyFresh && cfg.mentor !== 'forbid') for (let d = 0; d < ctx.D; d++) for (const i of mentorGaps(cfg, grid, d)) out.push(tr('e.mentor', { name: cfg.team[i].name, s: L(grid[i][d]), d: d + 1 }));
   return out;
 }
 
@@ -1078,7 +1127,7 @@ const TXT = { S: 'Sick', X: '-' }; // written as text; Sick gets a red fill rule
 const WD = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const COLS = 'CDEFGHIJKLMNOPQR'.split('');
-const PREVCOLS = 'HIJKLMNOPQRST'.split('');
+const PREVCOLS = 'HIJKLMNOPQRSTUVW'.split('');
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function serial(y, m, d) { return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000); }
 function dow(y, m, d) { return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; }
@@ -1097,12 +1146,56 @@ function setCell(xml, ref, kind, val, styleFrom) {
   else c = `<c r="${ref}"${sa}/>`;
   return xml.replace(re, c);
 }
+// the template has 13 rows; people 14-16 get rows of their own, styled like the last ones
+const MAXP = 16;
+const colN = c => { let n = 0; for (const ch of c) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+function putCell(x, ref, style, inner) { // create or replace a cell, keeping the row and column order
+  const cell = `<c r="${ref}"${style ? ` s="${style}"` : ''}${inner ? `>${inner}</c>` : '/>'}`;
+  const re = cellRe(ref); if (re.test(x)) return x.replace(re, () => cell);
+  const [, c, r] = ref.match(/^([A-Z]+)(\d+)$/);
+  const at = x.indexOf(`<row r="${r}"`);
+  if (at < 0) { // no such row yet
+    const rr = /<row r="(\d+)"/g; let m, pos = x.indexOf('</sheetData>'); while ((m = rr.exec(x))) if (+m[1] > +r) { pos = m.index; break; }
+    return x.slice(0, pos) + `<row r="${r}">${cell}</row>` + x.slice(pos);
+  }
+  const gt = x.indexOf('>', at);
+  if (x[gt - 1] === '/') return x.slice(0, gt - 1) + '>' + cell + '</row>' + x.slice(gt + 1);
+  const end = x.indexOf('</row>', gt), row = x.slice(gt + 1, end); let pos = row.length, m; const cr = /<c r="([A-Z]+)\d+"/g;
+  while ((m = cr.exec(row))) if (colN(m[1]) > colN(c)) { pos = m.index; break; }
+  return x.slice(0, gt + 1) + row.slice(0, pos) + cell + row.slice(pos) + x.slice(end);
+}
+function extraRows(x, n) {
+  if (n <= 13) return x;
+  x = x.replace(/(<row [^>]*?) spans="[^"]*"/g, '$1');
+  x = x.replace(/\$H(\d+):\$U\1/g, '$H$1:$W$1'); // daily counts must see the new columns
+  const st = ref => getStyle(x, ref);
+  const cp = {}; for (const r of ['B17', 'D17', 'Q17', 'B37', 'D37', 'D58', 'E58', 'S50', 'S44', 'S75', 'AG56', 'AH56', 'AI56', 'AJ56', 'AK56']) cp[r] = st(r);
+  const f = t => `<f>${t}</f>`;
+  for (let i = 13; i < n; i++) {
+    const t = 6 + i, b = 26 + i, e = 47 + i, a = 45 + i, pc = PREVCOLS[i];
+    x = putCell(x, 'B' + t, cp.B17); x = putCell(x, 'B' + b, cp.B37);
+    for (const c of COLS) { x = putCell(x, c + t, c === 'R' ? null : cp.D17); x = putCell(x, c + b, cp.D37); }
+    x = putCell(x, 'D' + e, cp.D58); x = putCell(x, 'E' + e, cp.E58, f(`(COUNTA(C${t}:Q${t})+COUNTA(C${b}:R${b}))-COUNTIF(C${t}:Q${t},"Off")-COUNTIF(C${b}:R${b},"Off")-COUNTIF(C${t}:Q${t},"CS")-COUNTIF(C${b}:R${b},"CS")`));
+    x = putCell(x, 'AG' + a, cp.AG56);
+    for (const c of ['AH', 'AI', 'AJ', 'AK']) x = putCell(x, c + a, cp[c + '56'], f(`COUNTIF(C${t}:Q${t},$${c}$44)+COUNTIF(C${b}:R${b},$${c}$44)`));
+    x = putCell(x, pc + 44, cp.S44); for (let r = 45; r <= 74; r++) x = putCell(x, pc + r, cp.S50);
+    x = putCell(x, pc + 75, cp.S75, f(`COUNTA(${pc}45:${pc}74)-COUNTIF(${pc}45:${pc}74,"Off")-COUNTIF(${pc}45:${pc}74,"CS")`));
+  }
+  return x;
+}
+function shiftColours(x, n) {
+  // every cell gets its shift colour, whatever month the template came from (dxf ids of the template's own rules)
+  const m = Math.max(13, n), last = PREVCOLS[m - 1], rules = [['07-16', 40938], ['15-00', 40937], ['23-07', 40936], ['Vacation', 40935], ['Off', 40934]];
+  x = x.replace(/priority="(\d+)"/g, (_, p) => `priority="${+p + 5}"`);
+  return x.replace('<conditionalFormatting', `<conditionalFormatting sqref="C6:R${5 + m} C26:R${25 + m} H45:${last}74">` + rules.map(([v, d], k) => `<cfRule type="cellIs" dxfId="${d}" priority="${k + 1}" stopIfTrue="1" operator="equal"><formula>"${v}"</formula></cfRule>`).join('') + '</conditionalFormatting><conditionalFormatting');
+}
 async function build(JSZip, templateB64, { year, month, team, grid, norm, prev }) {
   const zip = await JSZip.loadAsync(templateB64, { base64: true });
   let x = await zip.file('xl/worksheets/sheet1.xml').async('string');
   const D = dim(year, month);
-  const n = Math.min(13, team.length);
-  for (let i = 0; i < 13; i++) {
+  const n = Math.min(MAXP, team.length), RN = Math.max(13, n);
+  x = shiftColours(extraRows(x, n), n);
+  for (let i = 0; i < RN; i++) {
     const name = i < n ? team[i].name : '';
     for (const ref of ['B' + (6 + i), 'B' + (26 + i), 'D' + (47 + i), PREVCOLS[i] + '44', 'AG' + (45 + i)]) x = setCell(x, ref, name ? 'str' : 'empty', name);
   }
@@ -1116,7 +1209,7 @@ async function build(JSZip, templateB64, { year, month, team, grid, norm, prev }
       x = setCell(x, ref, 'str', WD[dow(year, month, d)], sW);
       x = setCell(x, refD, 'n', serial(year, month, d), sD);
     } else { x = setCell(x, ref, 'empty', '', null); x = setCell(x, refD, 'empty', '', null); }
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < RN; i++) {
       const r = col + (r0 + i);
       const code = i < n && d <= D ? grid[i][d - 1] : null;
       const sf = col === 'R' ? 'Q' + (r0 + i) : null;
@@ -1132,14 +1225,14 @@ async function build(JSZip, templateB64, { year, month, team, grid, norm, prev }
     const ok = d <= PD && prev;
     x = ok ? setCell(x, 'Z' + r, 'n', serial(py, pm, d)) : setCell(x, 'Z' + r, 'empty', '');
     x = ok ? setCell(x, 'AA' + r, 'str', WD[dow(py, pm, d)]) : setCell(x, 'AA' + r, 'empty', '');
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < RN; i++) {
       const code = ok && i < n && prev[team[i].name] ? prev[team[i].name][d - 1] : null;
       x = code && SS[code] != null ? setCell(x, PREVCOLS[i] + r, 'ss', SS[code]) : code === 'S' ? setCell(x, PREVCOLS[i] + r, 'str', 'Sick') : setCell(x, PREVCOLS[i] + r, 'empty', '');
     }
   }
   // red fill for "Sick" over both grid halves and the previous-month block (dxf 49589 is the template's Sick colour)
   x = x.replace(/priority="(\d+)"/g, (_, p) => `priority="${+p + 1}"`);
-  x = x.replace('<conditionalFormatting', '<conditionalFormatting sqref="C6:R18 C26:R38 H45:T74"><cfRule type="cellIs" dxfId="49589" priority="1" stopIfTrue="1" operator="equal"><formula>"Sick"</formula></cfRule></conditionalFormatting><conditionalFormatting');
+  x = x.replace('<conditionalFormatting', '<conditionalFormatting sqref="C6:R21 C26:R41 H45:W74"><cfRule type="cellIs" dxfId="49589" priority="1" stopIfTrue="1" operator="equal"><formula>"Sick"</formula></cfRule></conditionalFormatting><conditionalFormatting');
   zip.file('xl/worksheets/sheet1.xml', x);
   let wb = await zip.file('xl/workbook.xml').async('string');
   wb = wb.replace(/<sheet name="[^"]*"/, `<sheet name="${MON[month - 1]}"`);
@@ -1176,7 +1269,7 @@ function code(v) {
   if (/^[-–—x]$|^n\/a$/.test(s)) return 'X';
   return undefined;
 }
-async function read(JSZip, buf) {
+async function read(JSZip, buf, isPre) {
   const zip = await JSZip.loadAsync(buf);
   const ssx = zip.file('xl/sharedStrings.xml') ? await zip.file('xl/sharedStrings.xml').async('string') : '';
   const ss = []; { const re = /<si>([\s\S]*?)<\/si>/g; let m; while ((m = re.exec(ssx))) ss.push(texts(m[1])); }
@@ -1225,7 +1318,7 @@ async function read(JSZip, buf) {
     const D = new Date(Date.UTC(Ym[0], Ym[1], 0)).getUTCDate();
     const result = {}, missing = [];
     for (const n of names) {
-      result[n] = Array.from({ length: D }, (_, i) => days[n] && days[n][i + 1] || null);
+      result[n] = Array.from({ length: D }, (_, i) => days[n] && days[n][i + 1] || (isPre && isPre(n, Ym[0], Ym[1], i + 1) ? 'X' : null));
       const miss = result[n].map((v, i) => v ? null : i + 1).filter(Boolean);
       if (miss.length) missing.push(`${n}: ${miss.join(', ')}`);
     }
@@ -1500,6 +1593,21 @@ function bgNorm(y, m) {
   let c = 0; for (let d = 1; d <= ENGINE.daysIn(y, m); d++) { const t = new Date(y, m - 1, d); const w = t.getDay(); if (w !== 0 && w !== 6 && !off.has(k(t))) c++; }
   return c;
 }
+// start date of an agent ('YYYY-MM-DD', optional): days before it are outside the team, the first 30 days are marked as new
+const NEW_DAYS = 30;
+const parseDay = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
+const fmtDay = v => { const a = parseDay(v); return a ? String(a[2]).padStart(2, '0') + '.' + String(a[1]).padStart(2, '0') + '.' + a[0] : ''; };
+function startDay(p, y = Y, m = M) { // first day of the month the person is in the team: 1 = the whole month, 99 = not yet
+  const a = parseDay(p && p.start); if (!a) return 1;
+  const k = (a[0] - y) * 12 + a[1] - m; return k > 0 ? 99 : k < 0 ? 1 : a[2];
+}
+function isNewDay(p, d) { const a = parseDay(p && p.start); if (!a) return false; const n = Math.round((Date.UTC(Y, M - 1, d) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5); return n >= 0 && n < NEW_DAYS; }
+const lastNew = p => { const a = parseDay(p.start), t = new Date(Date.UTC(a[0], a[1] - 1, a[2] + NEW_DAYS - 1)); return t.toISOString().slice(0, 10); };
+function reqOf(p) { // manual requests plus the days before the start date
+  const r = month.req[p.name] || {}, s = Math.min(startDay(p), D() + 1); if (s <= 1) return r;
+  const o = Object.assign({}, r); for (let d = 1; d < s; d++) o[d] = 'X'; return o;
+}
+const personOf = name => team.people.find(p => p.name === name);
 const norm = () => month.norm != null ? month.norm : bgNorm(Y, M);
 function bgWorkdays(y, m) { // day numbers that are working days in Bulgaria
   const out = new Set(), e = orthodoxEaster(y), off = new Set(), k = dt => dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate();
@@ -1511,7 +1619,7 @@ function bgWorkdays(y, m) { // day numbers that are working days in Bulgaria
 }
 // someone who is not in the team for part of the month: norm minus the working days of that period
 function targetFor(name) {
-  const r = month.req[name] || {}; const xs = Object.keys(r).filter(d => r[d] === 'X').map(Number);
+  const pp = personOf(name), r = pp ? reqOf(pp) : month.req[name] || {}; const xs = Object.keys(r).filter(d => r[d] === 'X').map(Number);
   if (!xs.length) return norm();
   const wd = bgWorkdays(Y, M); return Math.max(0, norm() - xs.filter(d => wd.has(d)).length);
 }
@@ -1520,20 +1628,23 @@ function prevTailFor(name) {
   return (month.prevTail && month.prevTail[name]) || [null, null, null, null, null, null, null];
 }
 function cfg() {
+  const req = Object.assign({}, month.req); team.people.forEach(p => { req[p.name] = reqOf(p); });
   const prev = {}; team.people.forEach(p => prev[p.name] = prevTailFor(p.name));
   return {
     year: Y, month: M, norm: norm(), cover: team.cover, coverNMin: team.coverNMin != null ? team.coverNMin : Math.max(0, team.cover.N - 1), coverAMin: team.coverAMin != null ? team.coverAMin : Math.max(0, team.cover.A - 1), coverMMax: team.coverMMax != null ? team.coverMMax : Math.max(team.cover.M + 1, team.coverMWant != null ? team.coverMWant : 3), coverMWant: team.coverMWant != null ? team.coverMWant : 3, maxRun: team.maxRun, maxWeek: team.maxWeek, loneNight: team.loneNight || 'avoid', lateNight: team.lateNight || 'forbid', nightAft: team.nightAft || 'avoid',
-    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], nightMin: +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', mMin: p.allow.includes('M') ? (+p.mMin || 0) : 0, mMax: p.allow.includes('M') && p.mMax != null && p.mMax !== '' ? +p.mMax : null, vacMin: Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(month.req[p.name] || {}).filter(c => c === 'V').length })),
-    req: month.req, prev
+    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], senior: roleKey(p) === 'senior', fresh: p.start ? Array.from({ length: D() }, (_, d) => isNewDay(p, d + 1)) : null, nightMin: startDay(p) > 98 ? 0 : +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', mMin: p.allow.includes('M') && startDay(p) < 99 ? (+p.mMin || 0) : 0, mMax: p.allow.includes('M') && p.mMax != null && p.mMax !== '' ? +p.mMax : null, vacMin: startDay(p) > 98 ? 0 : Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(req[p.name]).filter(c => c === 'V').length })),
+    req, prev, mentor: team.mentor || 'avoid', anyFresh: team.people.some(p => { const s = startDay(p); return p.start && s < 99 && (isNewDay(p, s) || isNewDay(p, D())); })
   };
 }
 // agents planned "as if not in the team" this month: they still get shifts, but coverage is met without them. Admins only.
 const isGhost = name => isAdmin() && !!(month && month.ghost && month.ghost[name]);
 const covAt = (g, d, s) => g.reduce((x, r, i) => x + (r[d] === s && !isGhost(team.people[i] && team.people[i].name) ? 1 : 0), 0);
 function cellCode(name, d) { // d 1-based
+  const pp = personOf(name); if (pp && d < startDay(pp)) return { c: 'X', fixed: true, pre: true };
   const r = month.req[name] && month.req[name][d];
   if (r && r !== 'W' && r !== 'Z') return { c: r, fixed: true };
   const res = month.result && month.result[name];
+  if (res && res[d - 1] === 'X' && pp && pp.start && !month.imported) return { c: null, fixed: false, want: r === 'W', noN: r === 'Z' }; // the start date was moved earlier
   return { c: res ? res[d - 1] : null, fixed: false, want: r === 'W', noN: r === 'Z' }; // W: wants to work, the generator picks the shift
 }
 function gridNow() { return team.people.map(p => Array.from({ length: D() }, (_, i) => cellCode(p.name, i + 1).c || 'O')); }
@@ -1553,7 +1664,7 @@ const roleKey = p => ROLES.includes(p && p.role) ? p.role : 'none';
 const roleRank = p => { const k = ROLES.indexOf(roleKey(p)); return k < 0 ? ROLES.length : k; };
 let BY_ROLE = false; try { BY_ROLE = localStorage.getItem('sched:byRole') === '1'; } catch (e) {}
 function viewOrder() { // indexes into team.people, in the order the rows are shown
-  const idx = team.people.map((_, i) => i);
+  const idx = team.people.map((_, i) => i).filter(i => startDay(team.people[i]) < 99); // not started yet: no row this month
   if (!BY_ROLE) return idx;
   const ord = team.posOrder || [];
   const pos = i => { const k = ord.indexOf(team.people[i].name); return k < 0 ? 1000 + i : k; };
@@ -1575,9 +1686,9 @@ function render() {
   const canDrag = BY_ROLE && isAdmin(); let lastGrp = null;
   const anyRole = team.people.some(p => roleKey(p) !== 'none');
   viewOrder().forEach(i => { const p = team.people[i];
-    if (BY_ROLE) { const g = roleKey(p); if (g !== lastGrp) { lastGrp = g; const cnt = team.people.filter(q => roleKey(q) === g).length;
+    if (BY_ROLE) { const g = roleKey(p); if (g !== lastGrp) { lastGrp = g; const cnt = team.people.filter(q => roleKey(q) === g && startDay(q) < 99).length;
       h += `<tr class="grp" data-grp="${g}"><th class="name">${tr('grp.' + g)}<span class="gcount">${cnt}</span></th><td colspan="${showPrev + days + (SHOW_STATS ? 6 : 0)}">${!anyRole && canDrag ? `<span class="ghint">${tr('grp.hint')}</span>` : ''}</td></tr>`; } }
-    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn${isGhost(p.name) ? ' ghost' : ''}" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button>${isGhost(p.name) ? `<span class="ghtag" title="${esc(tr('gh.tagT'))}">${tr('gh.tag')}</span>` : ''}</th>`;
+    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn${isGhost(p.name) ? ' ghost' : ''}" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button>${isGhost(p.name) ? `<span class="ghtag" title="${esc(tr('gh.tagT'))}">${tr('gh.tag')}</span>` : ''}${p.start && (isNewDay(p, Math.max(1, startDay(p))) || isNewDay(p, D())) ? `<span class="newtag" title="${esc(tr('nw.tagT', { d: fmtDay(lastNew(p)) }))}">${tr('nw.tag')}</span>` : ''}</th>`;
     const tail = prevTailFor(p.name);
     for (let k = showPrev; k >= 1; k--) {
       const c = tail[7 - k];
@@ -1589,9 +1700,10 @@ function render() {
       for (let q = -6; q <= days + 1; q++) { const c = q <= days ? codeAt(p.name, q) : null; const w = c === 'M' || c === 'A' || c === 'N' || c === 'V';
         if (w && st == null) st = q; if (!w && st != null) { if (q - st > mx) for (let z = Math.max(1, st); z < q; z++) longRun.add(z); st = null; } } }
     for (let d = 1; d <= days; d++) {
-      const { c, fixed, want, noN } = cellCode(p.name, d); if (c) cnt[c]++;
+      const { c, fixed, want, noN, pre } = cellCode(p.name, d); if (c) cnt[c]++;
       const w = ENGINE.dow(Y, M, d);
-      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}"><button class="cell ${c || 'empty'} ${fixed ? 'fixed' : ''}${want ? ' want' : ''}${noN ? ' nonight' : ''}${(DAYLIKE(c) && codeAt(p.name, d - 1) === 'N') || (c === 'N' && DAYLIKE(codeAt(p.name, d + 1))) || longRun.has(d) || ((team.lateNight || 'forbid') === 'forbid' && ((c === 'N' && codeAt(p.name, d - 1) === 'A') || (c === 'A' && codeAt(p.name, d + 1) === 'N'))) ? ' clash' : ''}${changed.has(i + '-' + d) ? ' chg' : ''}" data-p="${i}" data-d="${d}" aria-label="${esc(tr('g.cell', { name: p.name, d, v: c ? LBL[c] : tr('g.empty') }))}${fixed ? tr('g.pinned') : ''}${want ? esc(tr('g.wantWork')) : ''}"${want ? ` title="${esc(tr('g.wantWork'))}"` : ''}>${c ? LBL[c] : want ? LBL.W : '·'}</button></td>`;
+      if (pre) { const t = esc(tr('nw.pre', { name: p.name, d: fmtDay(p.start) })); h += `<td class="pretd${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}" title="${t}"><span class="cell pre" role="img" aria-label="${t}"></span></td>`; continue; }
+      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}"><button class="cell ${c || 'empty'} ${fixed ? 'fixed' : ''}${want ? ' want' : ''}${noN ? ' nonight' : ''}${isNewDay(p, d) ? ' newb' : ''}${(DAYLIKE(c) && codeAt(p.name, d - 1) === 'N') || (c === 'N' && DAYLIKE(codeAt(p.name, d + 1))) || longRun.has(d) || ((team.lateNight || 'forbid') === 'forbid' && ((c === 'N' && codeAt(p.name, d - 1) === 'A') || (c === 'A' && codeAt(p.name, d + 1) === 'N'))) ? ' clash' : ''}${changed.has(i + '-' + d) ? ' chg' : ''}" data-p="${i}" data-d="${d}" aria-label="${esc(tr('g.cell', { name: p.name, d, v: c ? LBL[c] : tr('g.empty') }))}${fixed ? tr('g.pinned') : ''}${want ? esc(tr('g.wantWork')) : ''}"${want ? ` title="${esc(tr('g.wantWork'))}"` : ''}>${c ? LBL[c] : want ? LBL.W : '·'}</button></td>`;
     }
     const vmin = +((month.vacMin || {})[p.name]) || 0;
     const target = targetFor(p.name), worked = cnt.M + cnt.A + cnt.N + cnt.V + cnt.S;
@@ -1610,7 +1722,7 @@ function render() {
       const c = covAt(g, d - 1, s);
       const need = team.cover[s]; const lvl = month.result ? ENGINE.covLevels(cfgNow, g, d - 1)[s] : null; const short = lvl === 'bad' || lvl === 'warn';
       const w = ENGINE.dow(Y, M, d);
-      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${lvl === 'bad' ? ' short' : lvl === 'warn' ? ' short thin' : lvl === 'ok' ? ' good' : lvl === 'over' ? ' over' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${month.result ? (short && !busy && ((s === 'N' && c < need) || (s === 'A' && c < need)) ? `<button class="covfix" data-s="${s}" data-d="${d}" title="${esc(tr('g.fill', { s: LBL[s], d }))}" aria-label="${esc(tr('g.fill', { s: LBL[s], d }))}">${c}</button>` : c) : ''}</td>`;
+      h += `<td class="${w >= 5 ? 'wkd' : ''}${d === 1 ? ' sep' : ''}${lvl === 'bad' ? ' short' : lvl === 'warn' ? ' short thin' : lvl === 'ok' ? ' good' : lvl === 'over' ? ' over' : ''}${selCol === d ? ' csel' : ''}" data-col="${d}">${month.result ? (short && !busy && !live && ((s === 'N' && c < need) || (s === 'A' && c < need)) ? `<button class="covfix" data-s="${s}" data-d="${d}" title="${esc(tr('g.fill', { s: LBL[s], d }))}" aria-label="${esc(tr('g.fill', { s: LBL[s], d }))}">${c}</button>` : c) : ''}</td>`;
     }
     h += (SHOW_STATS ? '<td colspan="6"></td>' : '') + '</tr>';
   }
@@ -1635,7 +1747,14 @@ function render() {
   vacBtnText();
   renderStatus();
   $('#export').disabled = !month.result || busy;
-  $('#fix').disabled = !month.result || busy;
+  lockUi(); renderVariants();
+  $('#legNew').hidden = !team.people.some(p => p.start && startDay(p) < 99 && (isNewDay(p, startDay(p)) || isNewDay(p, D())));
+}
+function lockUi() { // while a saved version is only being viewed, nothing that changes the schedule is active
+  const off = busy || !!live;
+  $('#gen').disabled = off; $('#fix').disabled = off || !month.result; $('#genFrom').disabled = off || !month.result; $('#saveVar').disabled = off || !month.result;
+  for (const id of ['mailBtn', 'vacBtn', 'importX', 'clearRes', 'clearReq', 'normAuto']) $('#' + id).disabled = off;
+  $('#norm').disabled = off || !isAdmin();
 }
 $('#prevTgl').addEventListener('click', () => { SHOW_PREV = !SHOW_PREV; try { localStorage.setItem('sched:prev', SHOW_PREV ? '1' : '0'); } catch (e) {} render(); });
 $('#roleTgl').addEventListener('click', () => { BY_ROLE = !BY_ROLE; try { localStorage.setItem('sched:byRole', BY_ROLE ? '1' : '0'); } catch (e) {} render(); });
@@ -1670,7 +1789,7 @@ function endRowDrag(apply) {
   else { grp = roleKey(team.people[d.target.row]); at = list.indexOf(d.target.row) + (d.target.after ? 1 : 0); }
   list.splice(at, 0, d.i);
   const p = team.people[d.i], was = roleKey(p);
-  team.posOrder = list.map(x => team.people[x].name);
+  team.posOrder = list.map(x => team.people[x].name).concat((team.posOrder || []).filter(n => { const q = personOf(n); return q && startDay(q) > 98; }));
   if (grp !== was) { p.role = grp === 'none' ? '' : grp; toast(tr('t.roleMoved', { name: p.name || '—', g: tr('grp.' + grp) })); }
   saveTeam(); render(); if (!$('#pane-team').hidden) renderTeam();
 }
@@ -1681,6 +1800,7 @@ $('#statsTgl').addEventListener('click', () => { SHOW_STATS = !SHOW_STATS; try {
 function renderStatus(extra) {
   const el = $('#status');
   if (busy) return;
+  const vw = live && variantById(viewId); if (vw) extra = '<b>' + esc(tr('va.view', { name: vw.name })) + '</b>';
   if (!isAdmin()) { el.className = 'status info'; el.innerHTML = month.result ? tr('st.viewReady') : tr('st.viewNone'); return; }
   if (month.result && month.imported) { const pr = ENGINE.problems(cfg(), gridNow(), true); el.className = 'status info'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.imported') + (pr.length ? `<details style="margin-top:6px"><summary>${tr('st.diffs', { n: pr.length })}</summary><ul>${pr.map(p => '<li>' + esc(p) + '</li>').join('')}</ul></details>` : ''); return; }
   if (!month.result) { el.className = 'status info'; el.innerHTML = tr('st.start'); return; }
@@ -1690,9 +1810,10 @@ function renderStatus(extra) {
   const thinATxt = thinA.length ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.thinA', { n: thinA.length, days: thinA.map(x => x + '.' + String(M).padStart(2, '0')).join(', ') })) + '</span>' : '';
   const thinTxt = (thin.length ? ' <span style="display:block;margin-top:4px">' + esc(tr(thin.length === 1 ? 'st.thin1' : 'st.thin', { n: thin.length, m: thin[0][1], days: thin.map(x => x[0] + '.' + String(M).padStart(2, '0')).join(', ') })) + '</span>' : '') + thinATxt + capTxt();
   const warns = ENGINE.warnings(cfg(), gridNow());
-  const warnTxt = warns.length ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.warn')) + ' ' + warns.map(esc).join('; ') + '</span>' : '';
+  const noSen = team.people.some(p => p.start && startDay(p) < 99 && isNewDay(p, D())) && !team.people.some(p => roleKey(p) === 'senior') && (team.mentor || 'avoid') !== 'allow' ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.noSenior')) + '</span>' : '';
+  const warnTxt = noSen + (warns.length ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.warn')) + ' ' + warns.map(esc).join('; ') + '</span>' : '');
   if (!probs.length) { el.className = 'status ok'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.ok') + thinTxt + warnTxt; }
-  else { el.className = 'status bad'; el.innerHTML = `${probs.length === 1 ? tr('st.bad1') : tr('st.badN', { n: probs.length })}. ${tr('st.badTail')}<ul>${probs.map(p => '<li>' + esc(p) + '</li>').join('')}</ul>`; }
+  else { el.className = 'status bad'; el.innerHTML = `${extra ? extra + '<br>' : ''}${probs.length === 1 ? tr('st.bad1') : tr('st.badN', { n: probs.length })}. ${tr('st.badTail')}<ul>${probs.map(p => '<li>' + esc(p) + '</li>').join('')}</ul>`; }
 }
 function capTxt() {
   const k = ENGINE.capacity(cfg());
@@ -1878,17 +1999,17 @@ function openPop(btn) {
 function closePop() { const p = $('#pop'); if (p) p.remove(); popFor = null; }
 document.addEventListener('click', e => {
   const c = e.target.closest('.cell');
-  if (c && !c.classList.contains('ro') && !busy && isAdmin()) { e.stopPropagation(); openPop(c); return; }
+  if (c && c.dataset.p != null && !c.classList.contains('ro') && !c.classList.contains('pre') && !busy && !live && isAdmin()) { e.stopPropagation(); openPop(c); return; }
   if (!e.target.closest('#pop')) closePop();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 
-function saveMonth() { save(key(Y, M), month); }
+function saveMonth() { if (live) return; save(key(Y, M), month); }
 
 // ---------- month switch ----------
 async function openMonth() {
   try { localStorage.setItem('sched:month', JSON.stringify({ y: Y, m: M })); } catch (e) {}
-  closePop(); changed = new Set();
+  closePop(); changed = new Set(); live = null; viewId = null;
   $('#grid').innerHTML = '<div style="padding:30px;color:var(--muted)">' + tr('st.loading') + '</div>';
   const py = M === 1 ? Y - 1 : Y, pm = M === 1 ? 12 : M - 1;
   const [m, p] = await Promise.all([load(key(Y, M)), load(key(py, pm))]);
@@ -1945,7 +2066,7 @@ async function generate() {
   const c = cfg();
   const bad = team.people.filter(p => !p.name.trim()); if (bad.length) { toast(tr('t.noName')); return; }
   changed = new Set();
-  busy = true; $('#gen').disabled = true; $('#fix').disabled = true; $('#export').disabled = true;
+  busy = true; lockUi(); renderVariants(); $('#export').disabled = true;
   const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.working') + capTxt() + ' <div class="progress"><i id="pg"></i></div>';
   let tries = 3; const iters = 1000000; let best = null;
   for (let t = 0; t < tries; t++) {
@@ -1960,11 +2081,130 @@ async function generate() {
   delete month.imported;
   doneCache[Y + '-' + M] = true;
   saveMonth();
-  busy = false; $('#gen').disabled = false;
+  busy = false;
   render();
   renderStatus(tr('st.done'));
   if (ENGINE.problems(cfg(), gridNow()).length) toast(tr('t.notAll'));
 }
+
+// ---------- generate only from a date onwards: everything before it stays as it is ----------
+function shortFrom(g, from) { // shifts below the wanted number, from day `from` on
+  const o = { M: 0, A: 0, N: 0 }, want = { M: Math.max(team.cover.M, team.coverMWant != null ? team.coverMWant : 3), A: team.cover.A, N: team.cover.N };
+  for (let d = from - 1; d < D(); d++) for (const s of ['M', 'A', 'N']) if (covAt(g, d, s) < want[s]) o[s]++;
+  return o;
+}
+function openGenFrom() {
+  if (busy || live || !month.result) return;
+  const joins = team.people.map(p => startDay(p)).filter(d => d > 1 && d < 99);
+  const t = new Date(), here = t.getFullYear() === Y && t.getMonth() + 1 === M;
+  const def = joins.length ? Math.min(...joins) : here ? Math.min(D(), t.getDate() + 1) : 1;
+  const bg = modal('gfBg', tr('gf.title'), `
+    <label class="fl"><span>${tr('gf.from')}</span><input type="date" name="dt" min="${isoDay(Y, M, 1)}" max="${isoDay(Y, M, D())}" value="${isoDay(Y, M, def)}"></label>
+    <p class="hint">${tr('gf.to')}. ${tr('gf.sub')}</p>
+    <label class="ck"><input type="checkbox" name="sv" checked> <span>${tr('gf.save')}</span></label>
+    <div class="fbtn"><button type="button" class="btn" data-x>${tr('nw.cancel')}</button><button class="btn primary">${tr('gf.go')}</button></div>`);
+  const f = bg.querySelector('form');
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const a = parseDay(f.dt.value); if (!a || a[0] !== Y || a[1] !== M) { f.dt.focus(); return; }
+    if (f.sv.checked && !currentVariant() && !addVariant()) return;
+    closeModal('gfBg'); generateFrom(a[2]);
+  });
+  f.dt.focus();
+}
+async function generateFrom(from) {
+  if (busy || live || !month.result) return;
+  if (team.people.some(p => !p.name.trim())) { toast(tr('t.noName')); return; }
+  const before = gridNow(), s0 = shortFrom(before, from);
+  // a small cost per moved cell: shifts move only when that makes the schedule better
+  const c = Object.assign(cfg(), { base: before, baseW: 5 });
+  const keep = before.map(r => r.map((v, d) => d < from - 1 ? v : null));
+  busy = true; changed = new Set(); lockUi(); renderVariants(); $('#export').disabled = true;
+  const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.working') + ' <div class="progress"><i id="pg"></i></div>';
+  const tries = 6, iters = 700000; let best = null;
+  for (let t = 0; t < tries; t++) {
+    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters, keep, start: before, T0: t % 2 ? 1200 : 300, T1: 0.3, wide: true, Hs: 1500 });
+    let r;
+    do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / tries) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
+    if (!best || r.best.score < best.score) best = r.best;
+  }
+  best.grid.forEach((row, i) => row.forEach((v, d) => { if (v !== before[i][d]) changed.add(i + '-' + (d + 1)); }));
+  month.result = {}; team.people.forEach((p, i) => month.result[p.name] = best.grid[i]);
+  if (changed.size) delete month.imported;
+  saveMonth(); busy = false; render();
+  const s1 = shortFrom(gridNow(), from), dd = String(from).padStart(2, '0') + '.' + String(M).padStart(2, '0');
+  renderStatus(changed.size ? tr('gf.done', { n: changed.size, d: dd }) + ' ' + tr('gf.cmp', { d: dd, n0: s0.N, n1: s1.N, a0: s0.A, a1: s1.A, m0: s0.M, m1: s1.M }) : tr('gf.none', { d: dd }));
+  if (ENGINE.problems(cfg(), gridNow()).length) toast(tr('t.notAll'));
+}
+$('#genFrom').addEventListener('click', () => { if (isAdmin()) openGenFrom(); });
+
+// ---------- saved versions of a month (temporary, until one is chosen) ----------
+// kept inside the month's document; the team keeps seeing the current schedule while an admin looks at a version
+const VKEYS = ['result', 'req', 'norm', 'vacMin', 'ghost', 'imported'], VMAX = 10;
+var live = null, viewId = null; // live = the current schedule, set aside while a version is being viewed
+const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+const canon = v => Array.isArray(v) ? '[' + v.map(canon).join() + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => [k, canon(v[k])]).filter(x => x[1] !== '{}' && x[1] !== 'null' && x[1] !== 'false').map(x => x[0] + ':' + x[1]).join() + '}' : v == null ? 'null' : JSON.stringify(v);
+const pick = m => { const o = {}; for (const k of VKEYS) if (m[k] != null) o[k] = clone(m[k]); return o; };
+const liveMonth = () => live || month;
+const variants = () => (liveMonth() && liveMonth().variants) || [];
+const variantById = id => variants().find(v => v.id === id);
+const currentVariant = () => { const c = canon(pick(liveMonth())); return variants().find(v => canon(pick(v)) === c); };
+function addVariant(name) {
+  if (variants().length >= VMAX) { toast(tr('va.max', { n: VMAX })); return null; }
+  const m = liveMonth(); let n = 1; while (variants().some(v => v.name === tr('va.name', { n }))) n++;
+  const v = Object.assign({ id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name || tr('va.name', { n }), at: Date.now() }, pick(m));
+  m.variants = variants().concat(v); return v;
+}
+function viewVariant(id) {
+  if (busy) return;
+  closePop(); changed = new Set();
+  if (live) { month = live; live = null; }
+  viewId = null;
+  const v = id && variantById(id);
+  if (v) { live = month; viewId = id; month = Object.assign({ req: {}, result: null, norm: null }, { prevTail: live.prevTail, presets: live.presets }, pick(v)); }
+  render();
+}
+function useVariant(id, drop) { // make a version the current schedule; the one it replaces is saved first unless the others are being deleted
+  const v = variantById(id); if (!v) return;
+  viewVariant(null);
+  let old = null;
+  if (!drop && month.result && !currentVariant()) { const t = new Date(); old = addVariant(tr('va.auto', { t: String(t.getDate()).padStart(2, '0') + '.' + String(t.getMonth() + 1).padStart(2, '0') + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') })); if (!old) return; }
+  for (const k of VKEYS) delete month[k];
+  Object.assign(month, { req: {}, result: null, norm: null }, pick(v));
+  if (drop) delete month.variants;
+  saveMonth(); render();
+  toast(drop ? tr('va.kept', { name: v.name }) : old ? tr('va.usedBk', { name: v.name, old: old.name }) : tr('va.used', { name: v.name }));
+}
+function gapsOf(m) { const keepM = month; month = m; let r = null; try { r = m.result ? shortFrom(gridNow(), 1) : null; } finally { month = keepM; } return r; }
+function renderVariants() {
+  const el = $('#varbar'); if (!el) return;
+  const vs = variants(); if (!isAdmin() || !vs.length) { el.hidden = true; el.innerHTML = ''; return; }
+  const cv = currentVariant(), lm = liveMonth(), dis = busy ? 'disabled' : '';
+  const chip = (id, name, m, on) => { const g = gapsOf(m); return `<button type="button" class="vchip" data-v="${id}" aria-pressed="${on}" ${dis}><b>${esc(name)}</b><small>${g ? esc(tr('va.gaps', { n: g.N, a: g.A, m: g.M })) : '–'}</small></button>`; };
+  let h = `<span class="vh">${tr('va.h')}</span>` + chip('', tr('va.cur') + (cv ? ' = ' + cv.name : ''), lm, !live);
+  for (const v of vs) h += chip(v.id, v.name, Object.assign({ req: {}, prevTail: lm.prevTail }, pick(v)), viewId === v.id);
+  h += '<span class="vact">';
+  if (live) h += `<button type="button" class="btn sm primary" data-va="use" ${dis}>${tr('va.use')}</button><button type="button" class="btn sm" data-va="keep" ${dis}>${tr('va.keep')}</button><button type="button" class="btn sm" data-va="ren" ${dis}>${tr('va.ren')}</button><button type="button" class="btn sm" data-va="del" ${dis}>${tr('va.del')}</button>`;
+  else h += `<button type="button" class="btn sm" data-va="keep" ${dis}>${tr('va.keep')}</button>`;
+  el.innerHTML = h + '</span>'; el.hidden = false;
+}
+$('#varbar').addEventListener('click', e => {
+  if (busy || !isAdmin()) return;
+  const c = e.target.closest('[data-v]'); if (c) { viewVariant(c.dataset.v || null); return; }
+  const b = e.target.closest('[data-va]'); if (!b) return;
+  const v = live && variantById(viewId), a = b.dataset.va;
+  if (a === 'keep') {
+    if (!confirm(tr('va.keepQ', { name: v ? v.name : tr('va.cur'), n: variants().filter(x => x !== v).length }))) return;
+    if (v) useVariant(v.id, true); else { delete month.variants; saveMonth(); render(); toast(tr('va.kept', { name: tr('va.cur') })); }
+  } else if (!v) return;
+  else if (a === 'use') useVariant(v.id);
+  else if (a === 'ren') { const nm = (prompt(tr('va.renQ'), v.name) || '').trim().slice(0, 40); if (!nm) return; v.name = nm; save(key(Y, M), live); render(); }
+  else if (a === 'del') { if (!confirm(tr('va.delQ', { name: v.name }))) return; viewVariant(null); month.variants = variants().filter(x => x.id !== v.id); if (!month.variants.length) delete month.variants; saveMonth(); render(); }
+});
+$('#saveVar').addEventListener('click', () => {
+  if (busy || live || !isAdmin() || !month.result) return;
+  const same = currentVariant(); if (same) { toast(tr('va.same', { name: same.name })); return; }
+  const v = addVariant(); if (!v) return; saveMonth(); render(); toast(tr('va.saved', { name: v.name }));
+});
 
 // ---------- repair: keep the current schedule, move only what breaks a rule ----------
 var changed = new Set(); // "row-day" of cells the last repair moved
@@ -1982,7 +2222,7 @@ async function repair(focus) {
   const before = gridNow();
   const c = Object.assign(cfg(), { base: before, baseW: focus ? 300 : 50, focus: focus || null });
   const probsBefore = ENGINE.problems(cfg(), before).length, shortBefore = shortList(before);
-  busy = true; $('#gen').disabled = true; $('#fix').disabled = true; $('#export').disabled = true;
+  busy = true; lockUi(); renderVariants(); $('#export').disabled = true;
   const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.fixing') + ' <div class="progress"><i id="pg"></i></div>';
   const tries = 4, iters = 400000; let best = null;
   for (let t = 0; t < tries; t++) {
@@ -1994,7 +2234,7 @@ async function repair(focus) {
   if (focus) { // keep the old schedule if the clicked gap could not be filled, or filling it would break a rule
     const after = shortList(best.grid), probsAfter = ENGINE.problems(cfg(), best.grid).length;
     if (after.has(focus.s + '-' + (focus.d + 1)) || probsAfter > probsBefore) {
-      busy = false; $('#gen').disabled = false; render(); renderStatus();
+      busy = false; render(); renderStatus();
       toast(tr('t.fillFail', { s: SL(focus.s), d: focus.d + 1 + '.' + String(M).padStart(2, '0') }));
       return;
     }
@@ -2005,7 +2245,7 @@ async function repair(focus) {
   month.result = {}; team.people.forEach((p, i) => month.result[p.name] = best.grid[i]);
   delete month.imported;
   saveMonth();
-  busy = false; $('#gen').disabled = false;
+  busy = false;
   render();
   const msg = focus ? tr('st.filled', { s: SL(focus.s), d: focus.d + 1 + '.' + String(M).padStart(2, '0'), n: changed.size }) : (changed.size ? tr('st.fixed', { n: changed.size }) : tr('st.fixedNone'));
   renderStatus(msg + (newShort.length ? ' ' + tr('st.newShort', { list: newShort.join(', ') }) : ''));
@@ -2015,12 +2255,13 @@ async function repair(focus) {
 // ---------- export ----------
 async function doExport() {
   if (!month.result) return;
-  if (team.people.length > 13) { toast(tr('t.max13')); }
+  if (viewOrder().length > 16) { toast(tr('t.max13')); }
   try {
     const prevFull = {}; if (prevMonth && prevMonth.result) Object.assign(prevFull, prevMonth.result);
-    const bytes = await EXPORTER.build(window.JSZip, TEMPLATE_B64, { year: Y, month: M, team: viewOrder().map(i => team.people[i]), grid: (g => viewOrder().map(i => g[i]))(gridNow()), norm: norm(), prev: prevMonth && prevMonth.result ? prevFull : null });
+    const bytes = await EXPORTER.build(window.JSZip, TEMPLATE_B64, { year: Y, month: M, team: viewOrder().map(i => team.people[i]), grid: (g => viewOrder().map(i => g[i].map((c, d) => d + 1 < startDay(team.people[i]) ? null : c)))(gridNow()), norm: norm(), prev: prevMonth && prevMonth.result ? prevFull : null });
     const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const fname = `Schedule_${MON[M - 1]}_${Y}.xlsx`;
+    const vv = live && variantById(viewId);
+    const fname = `Schedule_${MON[M - 1]}_${Y}${vv ? '_' + vv.name.replace(/[^\p{L}\d]+/gu, '_') : ''}.xlsx`;
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -2034,8 +2275,8 @@ async function doExport() {
 // ---------- team tab ----------
 function renderTeam() {
   const c = team.cover;
-  $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid'; $('#nightAft').value = team.nightAft || 'avoid';
-  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.morn')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
+  $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid'; $('#nightAft').value = team.nightAft || 'avoid'; $('#mentor').value = team.mentor || 'avoid';
+  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.start')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.morn')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
   const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${tr(lbl)}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
   team.people.forEach((p, i) => {
     const chip = (s, kind) => {
@@ -2045,6 +2286,7 @@ function renderTeam() {
     h += `<tr><td><button class="rowbtn" data-up="${i}" aria-label="${tr('team.up')}" ${i === 0 ? 'disabled' : ''}>↑</button></td>
       <td><input type="text" value="${esc(p.name)}" data-i="${i}" data-f="name" aria-label="${tr('team.name')}"></td>
       <td><select data-i="${i}" data-f="role" aria-label="${tr('team.role')}">${['', ...ROLES].map(k => `<option value="${k}" ${(p.role || '') === k ? 'selected' : ''}>${tr('role.' + (k || 'none'))}</option>`).join('')}</select></td>
+      <td><input type="date" value="${esc(p.start || '')}" data-i="${i}" data-f="start" aria-label="${tr('team.start')}"></td>
       <td><div class="chips">${chip('M', 'allow')}${chip('A', 'allow')}${chip('N', 'allow')}</div></td>
       <td><select data-i="${i}" data-f="prefer" aria-label="${tr('team.prefer')}">${[['', tr('team.any')], ['M', '07-16'], ['A', '15-00'], ['N', '23-07'], ['MA', '07-16 ' + tr('team.and') + ' 15-00'], ['AN', '15-00 ' + tr('team.and') + ' 23-07'], ['MN', '07-16 ' + tr('team.and') + ' 23-07']].map(([v, t]) => `<option value="${v}" ${p.prefer === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><div class="rng"><input type="number" min="0" max="31" value="${p.mMin || 0}" data-i="${i}" data-f="mMin" aria-label="${tr('team.mMin')}">–<input type="number" min="0" max="31" value="${p.mMax != null && p.mMax !== '' ? p.mMax : 31}" data-i="${i}" data-f="mMax" aria-label="${tr('team.mMax')}"></div></td>
@@ -2058,7 +2300,7 @@ function renderTeam() {
   });
   h += '</tbody></table>';
   $('#teamtbl').innerHTML = h;
-  $('#teamcount').textContent = team.people.length > 13 ? (team.people.length - 13 === 1 ? tr('team.over1') : tr('team.overN', { n: team.people.length - 13 })) : '';
+  $('#teamcount').textContent = team.people.length > 16 ? (team.people.length - 16 === 1 ? tr('team.over1') : tr('team.overN', { n: team.people.length - 16 })) : '';
 }
 function saveTeam() { save('team', team); }
 $('#teamtbl').addEventListener('click', e => {
@@ -2076,6 +2318,7 @@ $('#teamtbl').addEventListener('click', e => {
 $('#loneNight').addEventListener('change', e => { team.loneNight = e.target.value; saveTeam(); });
 $('#lateNight').addEventListener('change', e => { team.lateNight = e.target.value; saveTeam(); if (month) render(); });
 $('#nightAft').addEventListener('change', e => { team.nightAft = e.target.value; saveTeam(); if (month) render(); });
+$('#mentor').addEventListener('change', e => { team.mentor = e.target.value; saveTeam(); if (month) render(); });
 $('#teamtbl').addEventListener('change', e => {
   const t = e.target; if (t.dataset.i == null) return;
   const p = team.people[+t.dataset.i]; const f = t.dataset.f;
@@ -2083,12 +2326,47 @@ $('#teamtbl').addEventListener('change', e => {
     const old = p.name, nw = t.value.trim();
     if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin, month.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     if (old && nw && old !== nw && team.posOrder) team.posOrder = team.posOrder.map(x => x === old ? nw : x);
+    if (old && nw && old !== nw) for (const v of month.variants || []) for (const obj of [v.req, v.result, v.vacMin, v.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     p.name = nw; saveMonth();
+  } else if (f === 'start') { if (parseDay(t.value)) p.start = t.value; else delete p.start; if (month) render();
   } else if (f === 'role') { p.role = t.value; if (month) render(); }
   else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer' || f === 'wkend') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
   saveTeam();
 });
-$('#addp').addEventListener('click', () => { team.people.push(DEF_PERSON()); saveTeam(); renderTeam(); const ins = document.querySelectorAll('#teamtbl input[data-f=name]'); ins[ins.length - 1].focus(); });
+// ---------- add a person: name, start date, position, shifts ----------
+function modal(id, title, body) {
+  closeModal(id);
+  const bg = document.createElement('div'); bg.className = 'modalbg'; bg.id = id;
+  bg.innerHTML = `<form class="modal frm" role="dialog" aria-modal="true" aria-labelledby="${id}T" novalidate><div class="mhead"><h2 id="${id}T">${title}</h2><button type="button" class="icon-btn" data-x aria-label="${esc(tr('h.close'))}">✕</button></div>${body}</form>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-x]')) closeModal(id); });
+  bg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeModal(id); } });
+  return bg;
+}
+function closeModal(id) { const b = document.getElementById(id); if (b) b.remove(); }
+const isoDay = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+$('#addp').addEventListener('click', () => {
+  if (busy) return;
+  const bg = modal('newBg', tr('nw.title'), `
+    <label class="fl"><span>${tr('team.name')}</span><input type="text" name="nm" autocomplete="off"></label>
+    <label class="fl"><span>${tr('nw.start')}</span><input type="date" name="st"></label>
+    <p class="hint">${tr('nw.sub')}</p>
+    <label class="fl"><span>${tr('team.role')}</span><select name="rl">${['', ...ROLES].map(k => `<option value="${k}">${tr('role.' + (k || 'none'))}</option>`).join('')}</select></label>
+    <div class="fl"><span>${tr('nw.shifts')}</span><div class="chips">${['M', 'A', 'N'].map(c => `<button type="button" class="chip on ${c}" data-c="${c}" aria-pressed="true">${LBL[c]}</button>`).join('')}</div></div>
+    <p class="ferr" role="alert"></p>
+    <div class="fbtn"><button type="button" class="btn" data-x>${tr('nw.cancel')}</button><button class="btn primary">${tr('nw.add')}</button></div>`);
+  const f = bg.querySelector('form');
+  bg.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) c.setAttribute('aria-pressed', String(c.classList.toggle('on'))); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = f.nm.value.trim(), allow = [...f.querySelectorAll('.chip.on')].map(c => c.dataset.c).join('');
+    const err = !name ? 'nw.needName' : team.people.some(p => p.name.trim().toLowerCase() === name.toLowerCase()) ? 'nw.dup' : !parseDay(f.st.value) ? 'nw.needDate' : !allow ? 'nw.needShift' : '';
+    if (err) { f.querySelector('.ferr').textContent = tr(err); (err === 'nw.needDate' ? f.st : f.nm).focus(); return; }
+    team.people.push(Object.assign(DEF_PERSON(), { name, start: f.st.value, role: f.rl.value, allow }));
+    saveTeam(); closeModal('newBg'); renderTeam(); toast(tr('nw.added', { name, d: fmtDay(f.st.value) }));
+  });
+  f.nm.focus();
+});
 for (const [id, path] of [['covMWant', ['coverMWant']], ['covNMin', ['coverNMin']], ['covAMin', ['coverAMin']], ['covMMax', ['coverMMax']], ['covM', ['cover', 'M']], ['covA', ['cover', 'A']], ['covN', ['cover', 'N']], ['maxRun', ['maxRun']], ['maxWeek', ['maxWeek']]]) {
   $('#' + id).addEventListener('change', e => { const v = Math.max(0, parseInt(e.target.value || '0', 10)); if (path.length === 2) team[path[0]][path[1]] = v; else team[path[0]] = v; saveTeam(); });
 }
@@ -2130,6 +2408,7 @@ function applyRole() {
 
 function tab(which) {
   if (which === 'team' && !isAdmin()) which = 'month';
+  if (which === 'team' && live) viewVariant(null);
   for (const t of document.querySelectorAll('.opt')) t.setAttribute('aria-selected', t.dataset.tab === which);
   $('#coreIc').innerHTML = which === 'team' ? ICON_USR : ICON_CAL; $('#cap').textContent = which === 'team' ? tr('view.team') : tr('view.month'); $('#orb').classList.remove('open');
   $('#pane-month').hidden = which !== 'month'; $('#pane-team').hidden = which !== 'team';
@@ -3033,7 +3312,7 @@ $('#importF').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const el = $('#status');
   let r;
-  try { r = await IMPORTER.read(window.JSZip, await f.arrayBuffer()); }
+  try { r = await IMPORTER.read(window.JSZip, await f.arrayBuffer(), (n, y, m, d) => { const p = team.people.find(q => q.name === n); return !!p && d < startDay(p, y, m); }); }
   catch (err) { el.className = 'status bad'; el.innerHTML = esc(tr('imp.readFail', { e: err.message || err })); return; }
   const teamNames = team.people.map(p => p.name);
   const unknown = r.names.filter(n => !teamNames.includes(n));
@@ -3096,11 +3375,11 @@ function openHours(i) {
   if (out) h += `<tr><td>${tr('h.x')}</td><td>${out}</td><td></td><td></td></tr>`;
   h += `</tbody></table><p class="hint" style="margin-top:12px">${month.result ? '' : tr('h.notGen') + ' '}${tr('h.note')}</p>`;
   if (isAdmin()) { const on = isGhost(p.name), nm = esc(p.name || '—');
-    h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-ghost="${i}" ${busy ? 'disabled' : ''}>${tr(on ? 'gh.btnOff' : 'gh.btnOn', { name: nm })}</button><p class="hint">${tr('gh.hint', { name: nm })}</p></div>`; }
+    h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-ghost="${i}" ${busy || live ? 'disabled' : ''}>${tr(on ? 'gh.btnOff' : 'gh.btnOn', { name: nm })}</button><p class="hint">${tr('gh.hint', { name: nm })}</p></div>`; }
   $('#hoursBody').innerHTML = h; $('#hoursBg').hidden = false; $('#hoursX').focus();
 }
 $('#hoursBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-ghost]'); if (!b || !isAdmin() || busy) return;
+  const b = e.target.closest('[data-ghost]'); if (!b || !isAdmin() || busy || live) return;
   const p = team.people[+b.dataset.ghost]; if (!p) return;
   month.ghost = month.ghost || {};
   const on = !month.ghost[p.name];
