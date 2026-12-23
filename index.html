@@ -153,7 +153,16 @@ tr.cov:first-of-type th,tr.cov:first-of-type td{border-top:1px solid var(--line)
 .section{margin:26px 0 10px;font-size:17px;font-weight:600}
 .accwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .accbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.accbox h3{margin:0 0 8px;font-size:14.5px;font-weight:600}
+.accwrap{align-items:start}
+.accbox summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;border-radius:8px}
+.accbox summary::-webkit-details-marker{display:none}
+.accbox summary::before{content:"";width:7px;height:7px;margin:0 3px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.accbox[open] summary::before{transform:rotate(45deg)}
+.accbox[open] summary{margin-bottom:12px}
+.accbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.acccnt{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--muted);background:var(--line2);border-radius:999px;padding:2px 9px}
+.startf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.startf input{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .acclist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
 .acclist li{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 8px;border:1px solid var(--line2);border-radius:9px}
 .acclist li span{flex:1;overflow:hidden;text-overflow:ellipsis}
@@ -492,10 +501,10 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
     <div class="section" data-i18n="acc.h">Достъп до платформата</div>
     <p class="hint" data-i18n="acc.hint">Админите виждат и редактират всичко. Зрителите само гледат графика и свалят Excel. Добавяй служебния Google имейл на човека.</p>
     <div class="accwrap">
-      <div class="accbox"><h3 data-i18n="acc.admins">Админи – редактират</h3><ul id="accAdmins" class="acclist"></ul>
-        <form class="accadd" data-list="admins"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></div>
-      <div class="accbox"><h3 data-i18n="acc.viewers">Зрители – само преглед</h3><ul id="accViewers" class="acclist"></ul>
-        <form class="accadd" data-list="viewers"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></div>
+      <details class="accbox"><summary><span data-i18n="acc.admins">Админи – редактират</span><b class="acccnt" id="accAdminsN"></b></summary><ul id="accAdmins" class="acclist"></ul>
+        <form class="accadd" data-list="admins"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></details>
+      <details class="accbox"><summary><span data-i18n="acc.viewers">Зрители – само преглед</span><b class="acccnt" id="accViewersN"></b></summary><ul id="accViewers" class="acclist"></ul>
+        <form class="accadd" data-list="viewers"><input type="email" required data-i18n-attr="placeholder:acc.ph" placeholder="имейл@betty.ca" aria-label="email"><button class="btn" data-i18n="acc.add">Добави</button></form></details>
     </div>
   </section>
 </div>
@@ -513,6 +522,7 @@ const TEMPLATE_B64 = "UEsDBBQAAAAIAAAAIQB0NlqmawEAAIQFAAATAAAAW0NvbnRlbnRfVHlwZX
 const I18N = (() => {
 const D = {
 bg: {
+  "team.mm": "мин–макс", "team.whenH": "кога", "e.aftMax": "{n} смени 15-00, максимумът е {m}", "e.aftMin": "{n} смени 15-00, минимумът е {m}", "team.minS": "Минимум {s}", "team.maxS": "Максимум {s}", "h.start": "Начална дата в екипа", "h.startT": "Попълни я само за нов човек. Дните преди нея са сиви и не се броят, а първите 30 дни са в бебешко синьо.",
   "team.group": "Еднакви смени", "grp.on": "събрани", "grp.off": "може разпръснати", "grp.t": "Цъкни, за да смениш: „събрани“ – еднаквите смени вървят заедно (напр. първо нощните, после 15-00); „може разпръснати“ – няма значение", "e.group": "сменя вида смяна {n} пъти, а иска еднаквите да са събрани", "team.groupHint": "„Еднакви смени“ – цъкни, ако човекът иска смените от един вид да са събрани, вместо да се редуват през месеца. ",
   "e.wish": "{n} × {s} извън желаното време ({w})",
   "nw.title": "Нов човек в екипа", "nw.sub": "Дните преди тази дата излизат в сиво, не се попълват и не се броят.", "nw.start": "Започва на", "nw.shifts": "Може да работи", "nw.add": "Добави", "nw.cancel": "Отказ", "nw.needName": "Напиши име.", "nw.dup": "Вече има човек с това име.", "nw.needDate": "Избери от коя дата започва.", "nw.needShift": "Избери поне една смяна.", "nw.added": "{name} е добавен и започва на {d}.", "nw.tag": "нов", "nw.tagT": "Нов в екипа до {d} (първите 30 дни)", "nw.pre": "{name} започва на {d}", "team.start": "Започва", "leg.new": "Нов (30 дни)", "rules.mentor": "Нов агент (първите 30 дни) на смяна без Senior", "e.mentor": "{name} е без Senior на {s}, {d}-ви", "st.noSenior": "Няма зададени Senior-и. Избери позиция в „Екип и правила“, за да бъде новият човек на смяна със Senior.", "gf.btn": "Генерирай от дата…", "gf.title": "Генерирай само от дата нататък", "gf.sub": "Всичко преди тази дата остава точно както е. Ръчно закачените смени, отпуските и заявките след нея също не се пипат.", "gf.from": "От дата", "gf.to": "до края на месеца", "gf.save": "Първо запази текущия като вариант", "gf.go": "Генерирай", "gf.done": "Готово, сменени са {n} клетки от {d} нататък (с пунктир).", "gf.none": "Не намерих по-добро подреждане от {d} нататък. Графикът остава същият.", "gf.cmp": "Непълни смени от {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Запази текущия", "va.saveT": "Запазва графика временно като вариант, за да можеш да генерираш нов и после да избереш", "va.h": "Варианти", "va.cur": "Текущ", "va.name": "Вариант {n}", "va.saved": "Запазено като „{name}“.", "va.same": "Текущият вече е запазен като „{name}“.", "va.max": "Има вече {n} варианта. Изтрий някой, за да запазиш нов.", "va.gaps": "непълни: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "Преглеждаш „{name}“. Екипът още вижда текущия график.", "va.use": "Направи го текущ", "va.keep": "Остави този, изтрий другите", "va.ren": "Преименувай", "va.del": "Изтрий", "va.renQ": "Ново име на варианта:", "va.delQ": "Да изтрия ли „{name}“?", "va.keepQ": "Остава „{name}“. Всички други варианти се изтриват ({n}). Продължавам ли?", "va.used": "„{name}“ вече е текущият график.", "va.usedBk": "„{name}“ вече е текущият график. Предишният е запазен като „{old}“.", "va.kept": "Остана „{name}“.", "va.auto": "Предишен {t}",
@@ -581,6 +591,7 @@ bg: {
   'h.notGen': 'Графикът за месеца още не е генериран – броят се само попълнените клетки.'
 },
 en: {
+  "team.mm": "min–max", "team.whenH": "when", "e.aftMax": "{n} 15-00 shifts, the maximum is {m}", "e.aftMin": "{n} 15-00 shifts, the minimum is {m}", "team.minS": "Minimum {s}", "team.maxS": "Maximum {s}", "h.start": "Start date in the team", "h.startT": "Only for a new person. Days before it are grey and don't count, and the first 30 days are baby blue.",
   "team.group": "Same shifts", "grp.on": "grouped", "grp.off": "can be scattered", "grp.t": "Click to change: \"grouped\" keeps shifts of one kind together (e.g. nights first, then 15-00); \"can be scattered\" means no preference", "e.group": "switches shift type {n} times but wants the same shifts grouped", "team.groupHint": "\"Same shifts\" – click it if the person wants shifts of one kind together instead of alternating through the month. ",
   "e.wish": "{n} × {s} outside the requested time ({w})",
   "nw.title": "New person in the team", "nw.sub": "Days before this date are greyed out, stay blank and don't count.", "nw.start": "Starts on", "nw.shifts": "Can work", "nw.add": "Add", "nw.cancel": "Cancel", "nw.needName": "Enter a name.", "nw.dup": "Someone with this name already exists.", "nw.needDate": "Choose the start date.", "nw.needShift": "Choose at least one shift.", "nw.added": "{name} is added and starts on {d}.", "nw.tag": "new", "nw.tagT": "New in the team until {d} (first 30 days)", "nw.pre": "{name} starts on {d}", "team.start": "Starts", "leg.new": "New (30 days)", "rules.mentor": "New agent (first 30 days) on a shift without a Senior", "e.mentor": "{name} has no Senior on {s}, day {d}", "st.noSenior": "No Seniors are set. Choose positions in \"Team & rules\" so the new person is placed with a Senior.", "gf.btn": "Generate from date…", "gf.title": "Generate from a date onwards", "gf.sub": "Everything before this date stays exactly as it is. Pinned shifts, vacations and requests after it are not touched either.", "gf.from": "From", "gf.to": "to the end of the month", "gf.save": "Save the current one as a version first", "gf.go": "Generate", "gf.done": "Done, {n} cells changed from {d} onwards (dashed outline).", "gf.none": "Couldn't find a better arrangement from {d} onwards. The schedule stays the same.", "gf.cmp": "Short shifts from {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Save current", "va.saveT": "Temporarily saves the schedule as a version, so you can generate a new one and choose later", "va.h": "Versions", "va.cur": "Current", "va.name": "Version {n}", "va.saved": "Saved as \"{name}\".", "va.same": "The current one is already saved as \"{name}\".", "va.max": "There are already {n} versions. Delete one to save a new one.", "va.gaps": "short: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "You are viewing \"{name}\". The team still sees the current schedule.", "va.use": "Make it current", "va.keep": "Keep this, delete the others", "va.ren": "Rename", "va.del": "Delete", "va.renQ": "New name for the version:", "va.delQ": "Delete \"{name}\"?", "va.keepQ": "\"{name}\" stays. All other versions are deleted ({n}). Continue?", "va.used": "\"{name}\" is now the current schedule.", "va.usedBk": "\"{name}\" is now the current schedule. The previous one is saved as \"{old}\".", "va.kept": "\"{name}\" was kept.", "va.auto": "Previous {t}",
@@ -649,6 +660,7 @@ en: {
   'h.notGen': "This month's schedule isn't generated yet – only filled-in cells are counted."
 },
 el: {
+  "team.mm": "ελάχ.–μέγ.", "team.whenH": "πότε", "e.aftMax": "{n} βάρδιες 15-00, το μέγιστο είναι {m}", "e.aftMin": "{n} βάρδιες 15-00, το ελάχιστο είναι {m}", "team.minS": "Ελάχιστο {s}", "team.maxS": "Μέγιστο {s}", "h.start": "Ημερομηνία έναρξης", "h.startT": "Μόνο για νέο άτομο. Οι ημέρες πριν είναι γκρι και δεν μετράνε, οι πρώτες 30 είναι γαλάζιες.",
   "team.group": "Ίδιες βάρδιες", "grp.on": "μαζί", "grp.off": "και σκόρπιες", "grp.t": "Κλικ για αλλαγή: «μαζί» – οι ίδιες βάρδιες μένουν συνεχόμενες· «και σκόρπιες» – χωρίς προτίμηση", "e.group": "αλλάζει είδος βάρδιας {n} φορές, ενώ θέλει τις ίδιες μαζί", "team.groupHint": "«Ίδιες βάρδιες» – πατήστε το αν το άτομο θέλει τις ίδιες βάρδιες μαζί. ",
   "e.wish": "{n} × {s} εκτός του ζητούμενου χρόνου ({w})",
   "nw.title": "Νέο άτομο στην ομάδα", "nw.sub": "Οι ημέρες πριν από αυτή την ημερομηνία είναι γκρι, μένουν κενές και δεν μετράνε.", "nw.start": "Ξεκινά στις", "nw.shifts": "Μπορεί να δουλέψει", "nw.add": "Προσθήκη", "nw.cancel": "Άκυρο", "nw.needName": "Γράψτε όνομα.", "nw.dup": "Υπάρχει ήδη άτομο με αυτό το όνομα.", "nw.needDate": "Επιλέξτε ημερομηνία έναρξης.", "nw.needShift": "Επιλέξτε τουλάχιστον μία βάρδια.", "nw.added": "Προστέθηκε: {name}, ξεκινά στις {d}.", "nw.tag": "νέο", "nw.tagT": "Νέο άτομο έως {d} (πρώτες 30 ημέρες)", "nw.pre": "{name}: ξεκινά στις {d}", "team.start": "Ξεκινά", "leg.new": "Νέο (30 ημέρες)", "rules.mentor": "Νέο άτομο (πρώτες 30 ημέρες) σε βάρδια χωρίς Senior", "e.mentor": "{name}: χωρίς Senior στο {s}, ημέρα {d}", "st.noSenior": "Δεν έχουν οριστεί Senior. Ορίστε θέσεις στο «Ομάδα και κανόνες».", "gf.btn": "Δημιουργία από ημερομηνία…", "gf.title": "Δημιουργία από μια ημερομηνία και μετά", "gf.sub": "Ό,τι είναι πριν από την ημερομηνία μένει ακριβώς ως έχει. Οι καρφιτσωμένες βάρδιες, οι άδειες και τα αιτήματα μετά επίσης δεν αλλάζουν.", "gf.from": "Από", "gf.to": "έως το τέλος του μήνα", "gf.save": "Πρώτα αποθήκευση του τρέχοντος ως έκδοση", "gf.go": "Δημιουργία", "gf.done": "Έτοιμο, άλλαξαν {n} κελιά από {d} και μετά (διακεκομμένο περίγραμμα).", "gf.none": "Δεν βρέθηκε καλύτερη διάταξη από {d} και μετά. Το πρόγραμμα μένει ίδιο.", "gf.cmp": "Ελλιπείς βάρδιες από {d}: 23-07: {n0} → {n1}, 15-00: {a0} → {a1}, 07-16: {m0} → {m1}.", "va.save": "Αποθήκευση τρέχοντος", "va.saveT": "Αποθηκεύει προσωρινά το πρόγραμμα ως έκδοση, για να διαλέξετε αργότερα", "va.h": "Εκδόσεις", "va.cur": "Τρέχον", "va.name": "Έκδοση {n}", "va.saved": "Αποθηκεύτηκε ως «{name}».", "va.same": "Το τρέχον είναι ήδη αποθηκευμένο ως «{name}».", "va.max": "Υπάρχουν ήδη {n} εκδόσεις. Διαγράψτε μία για νέα.", "va.gaps": "ελλείψεις: 23-07 {n} · 15-00 {a} · 07-16 {m}", "va.view": "Βλέπετε «{name}». Η ομάδα βλέπει ακόμη το τρέχον πρόγραμμα.", "va.use": "Ορισμός ως τρέχον", "va.keep": "Κράτα αυτό, διάγραψε τα άλλα", "va.ren": "Μετονομασία", "va.del": "Διαγραφή", "va.renQ": "Νέο όνομα έκδοσης:", "va.delQ": "Διαγραφή «{name}»;", "va.keepQ": "Μένει «{name}». Όλες οι άλλες εκδόσεις διαγράφονται ({n}). Συνέχεια;", "va.used": "«{name}» είναι τώρα το τρέχον πρόγραμμα.", "va.usedBk": "«{name}» είναι τώρα το τρέχον πρόγραμμα. Το προηγούμενο αποθηκεύτηκε ως «{old}».", "va.kept": "Έμεινε «{name}».", "va.auto": "Προηγούμενο {t}",
@@ -783,7 +795,7 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   const pnote = detail ? (m) => { const x = t.name + ': ' + m; detail.push(x); (detail.pref || (detail.pref = [])).push(x); } : null;
   const wnote = warn ? (m) => warn.push(t.name + ': ' + m) : null;
   // allowed shifts + preference
-  let nights = 0, work = 0, vac = 0, vV = 0, morn = 0; const offWish = { M: 0, A: 0, N: 0 };
+  let nights = 0, work = 0, vac = 0, vV = 0, morn = 0, aft = 0; const offWish = { M: 0, A: 0, N: 0 };
   const rq = (cfg.req && cfg.req[t.name]) || {};
   for (let d = 0; d < D; d++) {
     const c = row[d];
@@ -795,7 +807,7 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
       work++;
       if (!t.allow[c]) { hard++; pnote && pnote(tr('e.notAllowed', { s: L(c), d: d + 1 })); }
       if (t.prefer && t.prefer.length && t.prefer.indexOf(c) < 0) soft += 3;
-      if (c === 'M') morn++;
+      if (c === 'M') morn++; else if (c === 'A') aft++;
       if (c === 'M' || c === 'A') {
         const wh = c === 'M' ? t.mHalf : t.aHalf, half = Math.floor(D / 2);
         if ((wh === 'second' && d < half) || (wh === 'first' && d >= half)) { soft += cfg.wish || WISH; offWish[c]++; }
@@ -825,6 +837,8 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   if (nights > t.nightMax) { hard += nights - t.nightMax; pnote && pnote(tr('e.nightMax', { n: nights, m: t.nightMax })); }
   if (t.mMax != null && morn > t.mMax) { hard += morn - t.mMax; pnote && pnote(tr('e.mornMax', { n: morn, m: t.mMax })); }
   if (morn < (t.mMin || 0)) { hard += t.mMin - morn; pnote && pnote(tr('e.mornMin', { n: morn, m: t.mMin })); }
+  if (t.aMax != null && aft > t.aMax) { hard += aft - t.aMax; pnote && pnote(tr('e.aftMax', { n: aft, m: t.aMax })); }
+  if (aft < (t.aMin || 0)) { hard += t.aMin - aft; pnote && pnote(tr('e.aftMin', { n: aft, m: t.aMin })); }
   if (nights < (t.nightMin || 0)) { hard += t.nightMin - nights; pnote && pnote(tr('e.nightMin', { n: nights, m: t.nightMin })); }
   // transitions & runs
   let run = 0, nrun = 0;
@@ -1656,7 +1670,7 @@ function cfg() {
   const prev = {}; team.people.forEach(p => prev[p.name] = prevTailFor(p.name));
   return {
     year: Y, month: M, norm: norm(), cover: team.cover, coverNMin: team.coverNMin != null ? team.coverNMin : Math.max(0, team.cover.N - 1), coverAMin: team.coverAMin != null ? team.coverAMin : Math.max(0, team.cover.A - 1), coverMMax: team.coverMMax != null ? team.coverMMax : Math.max(team.cover.M + 1, team.coverMWant != null ? team.coverMWant : 3), coverMWant: team.coverMWant != null ? team.coverMWant : 3, maxRun: team.maxRun, maxWeek: team.maxWeek, loneNight: team.loneNight || 'avoid', lateNight: team.lateNight || 'forbid', nightAft: team.nightAft || 'avoid',
-    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], senior: roleKey(p) === 'senior', group: !!p.group, fresh: p.start ? Array.from({ length: D() }, (_, d) => isNewDay(p, d + 1)) : null, nightMin: startDay(p) > 98 ? 0 : +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', mMin: p.allow.includes('M') && startDay(p) < 99 ? (+p.mMin || 0) : 0, mMax: p.allow.includes('M') && p.mMax != null && p.mMax !== '' ? +p.mMax : null, vacMin: startDay(p) > 98 ? 0 : Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(req[p.name]).filter(c => c === 'V').length })),
+    team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], senior: roleKey(p) === 'senior', group: !!p.group, fresh: p.start ? Array.from({ length: D() }, (_, d) => isNewDay(p, d + 1)) : null, nightMin: startDay(p) > 98 ? 0 : +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', mMin: p.allow.includes('M') && startDay(p) < 99 ? (+p.mMin || 0) : 0, mMax: p.allow.includes('M') && p.mMax != null && p.mMax !== '' ? +p.mMax : null, aMin: p.allow.includes('A') && startDay(p) < 99 ? (+p.aMin || 0) : 0, aMax: p.allow.includes('A') && p.aMax != null && p.aMax !== '' ? +p.aMax : null, vacMin: startDay(p) > 98 ? 0 : Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(req[p.name]).filter(c => c === 'V').length })),
     req, prev, mentor: team.mentor || 'avoid', anyFresh: team.people.some(p => { const s = startDay(p); return p.start && s < 99 && (isNewDay(p, s) || isNewDay(p, D())); })
   };
 }
@@ -1733,7 +1747,7 @@ function render() {
     const target = targetFor(p.name), worked = cnt.M + cnt.A + cnt.N + cnt.V + cnt.S;
     const hasAny = month.result || Object.keys(month.req[p.name] || {}).length;
     if (!SHOW_STATS) { h += '</tr>'; return; }
-    h += `<td class="sum first ${!month.imported && p.mMax != null && p.mMax !== '' && cnt.M > +p.mMax ? 'badv' : ''}">${cnt.M}</td><td class="sum">${cnt.A}</td><td class="sum ${!month.imported && cnt.N > (+p.nightMax || 0) ? 'badv' : ''}">${cnt.N}</td><td class="sum ${vmin && month.result && !month.imported && cnt.V < vmin ? 'badv' : ''}" ${vmin ? `title="${esc(tr('vac.col'))}: ${vmin}"` : ''}>${cnt.V}${vmin ? '/' + vmin : ''}</td><td class="sum">${cnt.S}</td><td class="sum ${month.result && !month.imported && worked !== target ? 'badv' : ''}">${hasAny ? worked : '–'}/${target}</td></tr>`;
+    h += `<td class="sum first ${!month.imported && p.mMax != null && p.mMax !== '' && cnt.M > +p.mMax ? 'badv' : ''}">${cnt.M}</td><td class="sum ${!month.imported && p.aMax != null && p.aMax !== '' && cnt.A > +p.aMax ? 'badv' : ''}">${cnt.A}</td><td class="sum ${!month.imported && cnt.N > (+p.nightMax || 0) ? 'badv' : ''}">${cnt.N}</td><td class="sum ${vmin && month.result && !month.imported && cnt.V < vmin ? 'badv' : ''}" ${vmin ? `title="${esc(tr('vac.col'))}: ${vmin}"` : ''}>${cnt.V}${vmin ? '/' + vmin : ''}</td><td class="sum">${cnt.S}</td><td class="sum ${month.result && !month.imported && worked !== target ? 'badv' : ''}">${hasAny ? worked : '–'}/${target}</td></tr>`;
   });
   if (!team.people.length) h += `<tr><td colspan="${days + 10}" style="padding:28px;color:var(--muted)">${tr('g.noPeople')}</td></tr>`;
   // coverage
@@ -2300,8 +2314,9 @@ async function doExport() {
 function renderTeam() {
   const c = team.cover;
   $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid'; $('#nightAft').value = team.nightAft || 'avoid'; $('#mentor').value = team.mentor || 'avoid';
-  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.start')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.group')}</th><th>${tr('team.morn')}</th><th>${tr('team.nights')}</th><th>${tr('team.nightWhen')}</th><th>${tr('team.dayWhen')}</th><th>${tr('team.aftWhen')}</th><th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
-  const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${tr(lbl)}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
+  let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.group')}</th>${['M', 'A', 'N'].map(c => `<th>${LBL[c]} (${tr('team.mm')})</th>`).join('')}${['M', 'A', 'N'].map(c => `<th>${LBL[c]} ${tr('team.whenH')}</th>`).join('')}<th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
+  const range = (i, c, lo, hi, p) => `<td><div class="rng"><input type="number" min="0" max="31" value="${p[lo] || 0}" data-i="${i}" data-f="${lo}" aria-label="${tr('team.minS', { s: LBL[c] })}">–<input type="number" min="0" max="31" value="${p[hi] != null && p[hi] !== '' ? p[hi] : 31}" data-i="${i}" data-f="${hi}" aria-label="${tr('team.maxS', { s: LBL[c] })}"></div></td>`;
+  const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${LBL[lbl]} ${tr('team.whenH')}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
   team.people.forEach((p, i) => {
     const chip = (s, kind) => {
       const on = kind === 'allow' ? p.allow.includes(s) : p.prefer.includes(s);
@@ -2310,15 +2325,11 @@ function renderTeam() {
     h += `<tr><td><button class="rowbtn" data-up="${i}" aria-label="${tr('team.up')}" ${i === 0 ? 'disabled' : ''}>↑</button></td>
       <td><input type="text" value="${esc(p.name)}" data-i="${i}" data-f="name" aria-label="${tr('team.name')}"></td>
       <td><select data-i="${i}" data-f="role" aria-label="${tr('team.role')}">${['', ...ROLES].map(k => `<option value="${k}" ${(p.role || '') === k ? 'selected' : ''}>${tr('role.' + (k || 'none'))}</option>`).join('')}</select></td>
-      <td><input type="date" value="${esc(p.start || '')}" data-i="${i}" data-f="start" aria-label="${tr('team.start')}"></td>
       <td><div class="chips">${chip('M', 'allow')}${chip('A', 'allow')}${chip('N', 'allow')}</div></td>
       <td><select data-i="${i}" data-f="prefer" aria-label="${tr('team.prefer')}">${[['', tr('team.any')], ['M', '07-16'], ['A', '15-00'], ['N', '23-07'], ['MA', '07-16 ' + tr('team.and') + ' 15-00'], ['AN', '15-00 ' + tr('team.and') + ' 23-07'], ['MN', '07-16 ' + tr('team.and') + ' 23-07']].map(([v, t]) => `<option value="${v}" ${p.prefer === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><button class="chip grpchip${p.group ? ' on' : ''}" data-group="${i}" aria-pressed="${!!p.group}" title="${esc(tr('grp.t'))}">${tr(p.group ? 'grp.on' : 'grp.off')}</button></td>
-      <td><div class="rng"><input type="number" min="0" max="31" value="${p.mMin || 0}" data-i="${i}" data-f="mMin" aria-label="${tr('team.mMin')}">–<input type="number" min="0" max="31" value="${p.mMax != null && p.mMax !== '' ? p.mMax : 31}" data-i="${i}" data-f="mMax" aria-label="${tr('team.mMax')}"></div></td>
-      <td><div class="rng"><input type="number" min="0" max="31" value="${p.nightMin}" data-i="${i}" data-f="nightMin" aria-label="${tr('team.nightMin')}">–<input type="number" min="0" max="31" value="${p.nightMax}" data-i="${i}" data-f="nightMax" aria-label="${tr('team.nightMax')}"></div></td>
-      ${whenSel(i, 'nightHalf', p.nightHalf, 'team.nightWhen')}
-      ${whenSel(i, 'mHalf', p.mHalf, 'team.dayWhen')}
-      ${whenSel(i, 'aHalf', p.aHalf, 'team.aftWhen')}
+      ${range(i, 'M', 'mMin', 'mMax', p)}${range(i, 'A', 'aMin', 'aMax', p)}${range(i, 'N', 'nightMin', 'nightMax', p)}
+      ${whenSel(i, 'mHalf', p.mHalf, 'M')}${whenSel(i, 'aHalf', p.aHalf, 'A')}${whenSel(i, 'nightHalf', p.nightHalf, 'N')}
       <td><select data-i="${i}" data-f="wkend" aria-label="${tr('team.wkend')}">${[['', 'wk.any'], ['work', 'wk.work'], ['one', 'wk.one'], ['off', 'wk.off']].map(([k, t]) => `<option value="${k}" ${(p.wkend || '') === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>
       <td><div class="rng"><input type="number" min="1" max="7" value="${p.blockMin}" data-i="${i}" data-f="blockMin" aria-label="${tr('team.blockMin')}">–<input type="number" min="1" max="7" value="${p.blockMax}" data-i="${i}" data-f="blockMax" aria-label="${tr('team.blockMax')}"></div></td>
       <td><button class="rowbtn" data-del="${i}" aria-label="${esc(tr('team.remove', { name: p.name }))}">✕</button></td></tr>`;
@@ -2354,7 +2365,6 @@ $('#teamtbl').addEventListener('change', e => {
     if (old && nw && old !== nw && team.posOrder) team.posOrder = team.posOrder.map(x => x === old ? nw : x);
     if (old && nw && old !== nw) for (const v of month.variants || []) for (const obj of [v.req, v.result, v.vacMin, v.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     p.name = nw; saveMonth();
-  } else if (f === 'start') { if (parseDay(t.value)) p.start = t.value; else delete p.start; if (month) render();
   } else if (f === 'role') { p.role = t.value; if (month) render(); }
   else if (f === 'nightHalf' || f === 'mHalf' || f === 'aHalf' || f === 'prefer' || f === 'wkend') p[f] = t.value; else p[f] = Math.max(0, parseInt(t.value || '0', 10));
   saveTeam();
@@ -2404,6 +2414,7 @@ function renderAccess() {
   const box = (id, list) => {
     const ul = $(id); if (!ul) return;
     const all = list === 'admins' ? [OWNER].concat(access.admins.filter(e => e !== OWNER)) : access.viewers;
+    $(id + 'N').textContent = all.length;
     ul.innerHTML = all.length ? all.map(e => `<li><span title="${esc(e)}">${esc(e)}</span>${e === OWNER ? `<em>${tr('acc.owner')}</em>` : ''}${e === ME && e !== OWNER ? `<em>${tr('acc.you')}</em>` : ''}${e === OWNER ? '' : `<button data-rm="${esc(e)}" data-list="${list}" aria-label="${esc(tr('acc.rm', { e }))}" title="${esc(tr('acc.rm', { e }))}">✕</button>`}</li>`).join('') : `<li class="empty">${tr('acc.none')}</li>`;
   };
   box('#accAdmins', 'admins'); box('#accViewers', 'viewers');
@@ -3400,10 +3411,17 @@ function openHours(i) {
   if (sick) h += `<tr><td>${tr('h.sick')}</td><td>${sick}</td><td></td><td></td></tr>`;
   if (out) h += `<tr><td>${tr('h.x')}</td><td>${out}</td><td></td><td></td></tr>`;
   h += `</tbody></table><p class="hint" style="margin-top:12px">${month.result ? '' : tr('h.notGen') + ' '}${tr('h.note')}</p>`;
+  if (isAdmin()) h += `<div class="ghbox"><label class="startf"><span>${tr('h.start')}</span><input type="date" data-start="${i}" value="${esc(p.start || '')}" ${busy || live ? 'disabled' : ''}></label><p class="hint">${tr('h.startT')}</p></div>`;
   if (isAdmin()) { const on = isGhost(p.name), nm = esc(p.name || '—');
     h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-ghost="${i}" ${busy || live ? 'disabled' : ''}>${tr(on ? 'gh.btnOff' : 'gh.btnOn', { name: nm })}</button><p class="hint">${tr('gh.hint', { name: nm })}</p></div>`; }
   $('#hoursBody').innerHTML = h; $('#hoursBg').hidden = false; $('#hoursX').focus();
 }
+$('#hoursBody').addEventListener('change', e => {
+  const t = e.target; if (t.dataset.start == null || !isAdmin() || busy || live) return;
+  const p = team.people[+t.dataset.start]; if (!p) return;
+  if (parseDay(t.value)) p.start = t.value; else delete p.start;
+  saveTeam(); render(); if (startDay(p) > 98) closeHours(); else openHours(+t.dataset.start); toast(tr('t.regen'));
+});
 $('#hoursBody').addEventListener('click', e => {
   const b = e.target.closest('[data-ghost]'); if (!b || !isAdmin() || busy || live) return;
   const p = team.people[+b.dataset.ghost]; if (!p) return;
