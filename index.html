@@ -491,6 +491,7 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
       <label><span data-i18n="rules.lone">Самотни нощни (една 23-07 сама)</span> <select id="loneNight" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.late">15-00 → 23-07 на следващия ден</span> <select id="lateNight" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.nightAft">23-07 → почивен ден → 15-00 (само 32 ч почивка)</span> <select id="nightAft" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
+      <label><span data-i18n="rules.single">Единичен почивен ден между смени</span> <select id="singleOff" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.mentor">Нов агент (първите 30 дни) на смяна без Senior</span> <select id="mentor" class="num" style="width:auto"><option value="allow" data-i18n="rules.loneAllow">няма проблем</option><option value="avoid" data-i18n="rules.loneAvoid">избягвай максимално</option><option value="forbid" data-i18n="rules.loneForbid">забрани</option></select></label>
       <label><span data-i18n="rules.newMin">Нов агент: първите 10 работни дни (2 седмици) поне</span> <input class="num" id="newMin" type="number" min="0" max="9"> <span data-i18n="rules.people">души</span></label>
       <label><span data-i18n="rules.maxWeek">Максимум дни в седмица (Пн–Нд)</span> <input class="num" id="maxWeek" type="number" min="1" max="7"></label>
@@ -526,6 +527,7 @@ const TEMPLATE_B64 = "UEsDBBQAAAAIAAAAIQB0NlqmawEAAIQFAAATAAAAW0NvbnRlbnRfVHlwZX
 const I18N = (() => {
 const D = {
 bg: {
+  "rules.single": "Единичен почивен ден между смени", "e.nightOff": "само 1 почивен ден между нощни на {days}", "e.single": "единичен почивен ден на {d}-ви",
   "rules.newMin": "Нов агент: първите 10 работни дни (2 седмици) поне", "e.newMin": "{name}: само {k} души на {s} на {d}-ви (в първите 2 седмици трябват поне {m})", "w.btn": "Нареди смените на {name} по желанията", "w.work": "Нареждам смените на {name}…", "w.ok": "{name}: желанията са изпълнени. Сменени са {n} клетки (с пунктир).", "w.part": "{name}: сменени са {n} клетки (с пунктир), но не всичко може да се изпълни, без да се наруши правило или покритие.", "w.fail": "{name}: не намерих как да се изпълнят желанията, без да се наруши правило или покритие. Графикът е непроменен.", "w.pins": "{name} има {n} ръчно закачени смени, които пречат на желанието: {days}. Да ги откача ли, за да може програмата да ги подреди? (Почивките и отпуските остават.)", "w.saved": "Предишният график е запазен като „{name}“.",
   "team.mm": "мин–макс", "team.whenH": "кога", "e.aftMax": "{n} смени 15-00, максимумът е {m}", "e.aftMin": "{n} смени 15-00, минимумът е {m}", "team.minS": "Минимум {s}", "team.maxS": "Максимум {s}", "h.start": "Начална дата в екипа", "h.startT": "Попълни я само за нов човек. Дните преди нея са сиви и не се броят, а първите 30 дни са в бебешко синьо.",
   "team.group": "Еднакви смени", "grp.on": "събрани", "grp.off": "може разпръснати", "grp.t": "Включено: еднаквите смени вървят заедно (напр. първо нощните, после 15-00). Изключено: няма значение, може и разпръснати", "e.group": "сменя вида смяна {n} пъти, а иска еднаквите да са събрани", "team.groupHint": "„Еднакви смени“ – включи ключа, ако човекът иска смените от един вид да са събрани, вместо да се редуват през месеца. Изключено = няма значение. ",
@@ -596,6 +598,7 @@ bg: {
   'h.notGen': 'Графикът за месеца още не е генериран – броят се само попълнените клетки.'
 },
 en: {
+  "rules.single": "Single day off between shifts", "e.nightOff": "only 1 day off between nights on {days}", "e.single": "single day off on day {d}",
   "rules.newMin": "New agent: first 10 working days (2 weeks) at least", "e.newMin": "{name}: only {k} people on {s} on day {d} (at least {m} needed in the first 2 weeks)", "w.btn": "Arrange {name}'s shifts as requested", "w.work": "Arranging {name}'s shifts…", "w.ok": "{name}: the requests are met. {n} cells changed (dashed outline).", "w.part": "{name}: {n} cells changed (dashed outline), but not everything can be met without breaking a rule or coverage.", "w.fail": "{name}: couldn't meet the requests without breaking a rule or coverage. The schedule is unchanged.", "w.pins": "{name} has {n} manually pinned shifts that go against the request: {days}. Unpin them so the program can arrange them? (Days off and vacation stay.)", "w.saved": "The previous schedule is saved as \"{name}\".",
   "team.mm": "min–max", "team.whenH": "when", "e.aftMax": "{n} 15-00 shifts, the maximum is {m}", "e.aftMin": "{n} 15-00 shifts, the minimum is {m}", "team.minS": "Minimum {s}", "team.maxS": "Maximum {s}", "h.start": "Start date in the team", "h.startT": "Only for a new person. Days before it are grey and don't count, and the first 30 days are baby blue.",
   "team.group": "Same shifts", "grp.on": "grouped", "grp.off": "can be scattered", "grp.t": "On: shifts of one kind stay together (e.g. nights first, then 15-00). Off: no preference, they can be scattered", "e.group": "switches shift type {n} times but wants the same shifts grouped", "team.groupHint": "\"Same shifts\" – switch it on if the person wants shifts of one kind together instead of alternating through the month. Off = no preference. ",
@@ -666,6 +669,7 @@ en: {
   'h.notGen': "This month's schedule isn't generated yet – only filled-in cells are counted."
 },
 el: {
+  "rules.single": "Μονό ρεπό ανάμεσα σε βάρδιες", "e.nightOff": "μόνο 1 ρεπό ανάμεσα σε νυχτερινές στις {days}", "e.single": "μονό ρεπό την ημέρα {d}",
   "rules.newMin": "Νέο άτομο: πρώτες 10 εργάσιμες (2 εβδομάδες) τουλάχιστον", "e.newMin": "{name}: μόνο {k} άτομα στο {s} την ημέρα {d} (χρειάζονται {m} τις πρώτες 2 εβδομάδες)", "w.btn": "Τακτοποίηση βαρδιών: {name}", "w.work": "Τακτοποίηση βαρδιών: {name}…", "w.ok": "{name}: τα αιτήματα ικανοποιήθηκαν. Άλλαξαν {n} κελιά.", "w.part": "{name}: άλλαξαν {n} κελιά, αλλά δεν ικανοποιούνται όλα χωρίς παραβίαση κανόνα ή κάλυψης.", "w.fail": "{name}: δεν γίνεται χωρίς παραβίαση κανόνα ή κάλυψης. Το πρόγραμμα δεν άλλαξε.", "w.pins": "{name}: {n} καρφιτσωμένες βάρδιες είναι αντίθετες με το αίτημα: {days}. Να ξεκαρφιτσωθούν;", "w.saved": "Το προηγούμενο πρόγραμμα αποθηκεύτηκε ως «{name}».",
   "team.mm": "ελάχ.–μέγ.", "team.whenH": "πότε", "e.aftMax": "{n} βάρδιες 15-00, το μέγιστο είναι {m}", "e.aftMin": "{n} βάρδιες 15-00, το ελάχιστο είναι {m}", "team.minS": "Ελάχιστο {s}", "team.maxS": "Μέγιστο {s}", "h.start": "Ημερομηνία έναρξης", "h.startT": "Μόνο για νέο άτομο. Οι ημέρες πριν είναι γκρι και δεν μετράνε, οι πρώτες 30 είναι γαλάζιες.",
   "team.group": "Ίδιες βάρδιες", "grp.on": "μαζί", "grp.off": "και σκόρπιες", "grp.t": "Ενεργό: οι ίδιες βάρδιες μένουν μαζί. Ανενεργό: χωρίς προτίμηση", "e.group": "αλλάζει είδος βάρδιας {n} φορές, ενώ θέλει τις ίδιες μαζί", "team.groupHint": "«Ίδιες βάρδιες» – πατήστε το αν το άτομο θέλει τις ίδιες βάρδιες μαζί. ",
@@ -848,7 +852,7 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   if (aft < (t.aMin || 0)) { hard += t.aMin - aft; pnote && pnote(tr('e.aftMin', { n: aft, m: t.aMin })); }
   if (nights < (t.nightMin || 0)) { hard += t.nightMin - nights; pnote && pnote(tr('e.nightMin', { n: nights, m: t.nightMin })); }
   // transitions & runs
-  let run = 0, nrun = 0;
+  let run = 0, nrun = 0; const nightOffs = [];
   for (let i = 0; i < P + D; i++) {
     const c = ext[i];
     if (i > 0 && i >= P - 1 + 1 - 1 && ext[i - 1] && c && BAD[ext[i - 1] + c] && i >= P) { hard += (ext[i - 1] === 'N' && (c === 'M' || c === 'V')) ? 25 : 1; note && note(tr('e.noRest', { a: L(ext[i - 1]), b: L(c), d: i - P + 1 })); }
@@ -883,7 +887,12 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
     // lone work day between days off
     if (i > P && i < P + D - 1 && WORK(ext[i]) && ext[i - 1] && !WORK(ext[i - 1]) && ext[i + 1] && !WORK(ext[i + 1])) soft += 6;
     // single day off squeezed between two working days: keep as rare as possible
-    if (i >= P && i < P + D - 1 && c === 'O' && WORK(ext[i - 1]) && WORK(ext[i + 1])) soft += 25 + (ext[i - 1] === 'N' ? 10 : 0);
+    if (i >= P && i < P + D - 1 && c === 'O' && WORK(ext[i - 1]) && WORK(ext[i + 1])) {
+      const so = cfg.singleOff || 'avoid', nn = ext[i - 1] === 'N' && ext[i + 1] === 'N';
+      if (nn) nightOffs.push(i - P + 1);
+      if (so === 'forbid') { hard++; note && note(tr('e.single', { d: i - P + 1 })); }
+      else soft += so === 'allow' ? 25 : nn ? 400 : ext[i - 1] === 'N' ? 200 : 120;
+    }
     // 15-00 -> 23-07 next day: forbidden by default; can be set to "avoid" or "fine" in the rules
     if (i >= P && ext[i - 1] === 'A' && c === 'N') {
       const ln = cfg.lateNight || 'forbid';
@@ -895,6 +904,7 @@ function agentPen(cfg, ctx, a, row, detail, warn) {
   }
   // repair mode: every cell that differs from the schedule we started from costs a little, so as few cells as possible move
   if (cfg.base && cfg.base[a]) { const b = cfg.base[a], w = cfg.baseW || 50; for (let d = 0; d < D; d++) if (b[d] != null && row[d] !== b[d]) soft += w; }
+  if (wnote && nightOffs.length && (cfg.singleOff || 'avoid') === 'avoid') wnote(tr('e.nightOff', { days: nightOffs.join(', ') }));
   // weekly checks
   for (const w of ctx.weeks) {
     let cnt = 0, unknown = false;
@@ -1186,7 +1196,10 @@ function solve(cfg, opts = {}) {
 // days a new agent is without a Senior or with too few people on the shift
 function newGaps(cfg, grid) { let n = 0; if (cfg.anyFresh) for (let d = 0; d < grid[0].length; d++) n += mentorGaps(cfg, grid, d).length + trainGaps(cfg, grid, d).length; return n; }
 
-return { newGaps, wishMiss, solver, solve, evaluate, problems, warnings, covLevels, context, daysIn, dow, WORK, capacity };
+// single days off: [between two nights, all]
+function singleOffs(cfg, grid) { const pv = context(cfg).prev; let n = 0, all = 0; grid.forEach((r, a) => { for (let d = 0; d < r.length - 1; d++) { const b = d ? r[d - 1] : pv[a][6]; if (r[d] === 'O' && WORK(b) && WORK(r[d + 1])) { all++; if (b === 'N' && r[d + 1] === 'N') n++; } } }); return [n, all]; }
+
+return { singleOffs, newGaps, wishMiss, solver, solve, evaluate, problems, warnings, covLevels, context, daysIn, dow, WORK, capacity };
 })();
 if (typeof module !== 'undefined') module.exports = ENGINE;
 
@@ -1703,7 +1716,7 @@ function cfg() {
   return {
     year: Y, month: M, norm: norm(), cover: team.cover, coverNMin: team.coverNMin != null ? team.coverNMin : Math.max(0, team.cover.N - 1), coverAMin: team.coverAMin != null ? team.coverAMin : Math.max(0, team.cover.A - 1), coverMMax: team.coverMMax != null ? team.coverMMax : Math.max(team.cover.M + 1, team.coverMWant != null ? team.coverMWant : 3), coverMWant: team.coverMWant != null ? team.coverMWant : 3, maxRun: team.maxRun, maxWeek: team.maxWeek, loneNight: team.loneNight || 'avoid', lateNight: team.lateNight || 'forbid', nightAft: team.nightAft || 'avoid',
     team: team.people.map(p => ({ name: p.name, allow: { M: p.allow.includes('M'), A: p.allow.includes('A'), N: p.allow.includes('N') }, prefer: p.prefer ? p.prefer.split('') : [], senior: roleKey(p) === 'senior', group: !!p.group, fresh: p.start ? Array.from({ length: D() }, (_, d) => isNewDay(p, d + 1)) : null, train: p.start ? Array.from({ length: D() }, (_, d) => isNewDay(p, d + 1, 14)) : null, nightMin: startDay(p) > 98 ? 0 : +p.nightMin || 0, nightMax: p.allow.includes('N') ? (+p.nightMax || 0) : 0, nightHalf: p.nightHalf, mHalf: p.mHalf || 'any', aHalf: p.aHalf || 'any', blockMin: +p.blockMin || 1, blockMax: +p.blockMax || 7, work: targetFor(p.name), ghost: isGhost(p.name), wkend: p.wkend || '', mMin: p.allow.includes('M') && startDay(p) < 99 ? (+p.mMin || 0) : 0, mMax: p.allow.includes('M') && p.mMax != null && p.mMax !== '' ? +p.mMax : null, aMin: p.allow.includes('A') && startDay(p) < 99 ? (+p.aMin || 0) : 0, aMax: p.allow.includes('A') && p.aMax != null && p.aMax !== '' ? +p.aMax : null, vacMin: startDay(p) > 98 ? 0 : Math.max(0, +((month.vacMin || {})[p.name]) || 0), vacLocked: Object.values(req[p.name]).filter(c => c === 'V').length })),
-    req, prev, mentor: team.mentor || 'avoid', newMin: team.newMin != null ? team.newMin : 3, anyFresh: team.people.some(p => { const s = startDay(p); return p.start && s < 99 && (isNewDay(p, s) || isNewDay(p, D())); })
+    req, prev, singleOff: team.singleOff || 'avoid', mentor: team.mentor || 'avoid', newMin: team.newMin != null ? team.newMin : 3, anyFresh: team.people.some(p => { const s = startDay(p); return p.start && s < 99 && (isNewDay(p, s) || isNewDay(p, D())); })
   };
 }
 // agents planned "as if not in the team" this month: they still get shifts, but coverage is met without them. Admins only.
@@ -2341,13 +2354,15 @@ async function repair(focus) {
   // second step of "Fix current": the agents' wishes (half of the month, same shifts together), kept only if coverage and rules do not get worse
   let saved = null;
   const cw = cfg(), missOf = g => team.people.reduce((n, _, i) => n + ENGINE.wishMiss(cw, g, i), 0);
-  if (!focus && missOf(best.grid) > 0) {
+  const offs = g => (team.singleOff || 'avoid') === 'allow' ? [0, 0] : ENGINE.singleOffs(cw, g);
+  if (!focus && (missOf(best.grid) > 0 || offs(best.grid)[0] > 0)) {
+    const better = (a, b) => { const x = missOf(a), y = missOf(b), p = offs(a), q = offs(b); return y <= x && q[0] <= p[0] && q[1] <= p[1] && (y < x || q[0] < p[0]); };
     const g1 = best.grid, c2 = Object.assign(cfg(), { base: before, baseW: 25 }); let b2 = null; const n2 = 6;
     c2.team.forEach((t, i) => { if (ENGINE.wishMiss(cw, g1, i) > 0) t.wishW = 500; });
     for (let t = 0; t < n2; t++) {
       const s = ENGINE.solver(c2, { seed: (Date.now() + t * 104729) & 0xffffff, iters: 600000, start: g1, T0: [60, 200, 120, 500, 60, 300][t], T1: 0.3, wide: true, Hs: t % 2 ? 1500 : 0 });
       let r; do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / n2) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
-      if (notWorse(g1, r.best.grid) && missOf(r.best.grid) < missOf(g1) && (!b2 || r.best.score < b2.score)) b2 = r.best;
+      if (notWorse(g1, r.best.grid) && better(g1, r.best.grid) && (!b2 || r.best.score < b2.score)) b2 = r.best;
     }
     if (b2) { best = b2; if (!currentVariant()) saved = addVariant(); }
   }
@@ -2395,7 +2410,7 @@ async function doExport() {
 // ---------- team tab ----------
 function renderTeam() {
   const c = team.cover;
-  $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid'; $('#nightAft').value = team.nightAft || 'avoid'; $('#mentor').value = team.mentor || 'avoid'; $('#newMin').value = team.newMin != null ? team.newMin : 3;
+  $('#covM').value = c.M; $('#covA').value = c.A; $('#covN').value = c.N; $('#covNMin').value = team.coverNMin != null ? team.coverNMin : Math.max(0, c.N - 1); $('#covAMin').value = team.coverAMin != null ? team.coverAMin : Math.max(0, c.A - 1); $('#covMMax').value = team.coverMMax != null ? team.coverMMax : Math.max(c.M + 1, team.coverMWant != null ? team.coverMWant : 3); $('#covMWant').value = team.coverMWant != null ? team.coverMWant : 3; $('#maxRun').value = team.maxRun; $('#maxWeek').value = team.maxWeek; $('#loneNight').value = team.loneNight || 'avoid'; $('#lateNight').value = team.lateNight || 'forbid'; $('#nightAft').value = team.nightAft || 'avoid'; $('#singleOff').value = team.singleOff || 'avoid'; $('#mentor').value = team.mentor || 'avoid'; $('#newMin').value = team.newMin != null ? team.newMin : 3;
   let h = `<table class="teamtbl"><thead><tr><th></th><th>${tr('team.name')}</th><th>${tr('team.role')}</th><th>${tr('team.allow')}</th><th>${tr('team.prefer')}</th><th>${tr('team.group')}</th>${['M', 'A', 'N'].map(c => `<th>${LBL[c]} (${tr('team.mm')})</th>`).join('')}${['M', 'A', 'N'].map(c => `<th>${LBL[c]} ${tr('team.whenH')}</th>`).join('')}<th>${tr('team.wkend')}</th><th>${tr('team.block')}</th><th></th></tr></thead><tbody>`;
   const range = (i, c, lo, hi, p) => `<td><div class="rng"><input type="number" min="0" max="31" value="${p[lo] || 0}" data-i="${i}" data-f="${lo}" aria-label="${tr('team.minS', { s: LBL[c] })}">–<input type="number" min="0" max="31" value="${p[hi] != null && p[hi] !== '' ? p[hi] : 31}" data-i="${i}" data-f="${hi}" aria-label="${tr('team.maxS', { s: LBL[c] })}"></div></td>`;
   const whenSel = (i, f, v, lbl) => { v = v || 'any'; return `<td><select data-i="${i}" data-f="${f}" aria-label="${LBL[lbl]} ${tr('team.whenH')}">${[['any', 'team.whenAny'], ['second', 'team.whenEnd'], ['first', 'team.whenStart']].map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${tr(t)}</option>`).join('')}</select></td>`; };
@@ -2438,6 +2453,7 @@ $('#loneNight').addEventListener('change', e => { team.loneNight = e.target.valu
 $('#lateNight').addEventListener('change', e => { team.lateNight = e.target.value; saveTeam(); if (month) render(); });
 $('#nightAft').addEventListener('change', e => { team.nightAft = e.target.value; saveTeam(); if (month) render(); });
 $('#newMin').addEventListener('change', e => { team.newMin = Math.max(0, parseInt(e.target.value || '0', 10) || 0); saveTeam(); if (month) render(); });
+$('#singleOff').addEventListener('change', e => { team.singleOff = e.target.value; saveTeam(); if (month) render(); });
 $('#mentor').addEventListener('change', e => { team.mentor = e.target.value; saveTeam(); if (month) render(); });
 $('#teamtbl').addEventListener('change', e => {
   const t = e.target; if (t.dataset.i == null) return;
