@@ -387,6 +387,8 @@ tr.cov td{font-size:clamp(11.5px,.7vw,14.5px);height:clamp(22px,2.6vh,32px)}
 .cell.newb.M,.cell.newb.A,.cell.newb.N{background:linear-gradient(90deg,var(--nbar) 0 4px,var(--newb) 4px);color:var(--newb-ink)}
 .cell.newb.M{--nbar:#1E8FC4}.cell.newb.A{--nbar:#F5C300}.cell.newb.N{--nbar:#7A5FE0}
 .cell.newb.O,.cell.newb.empty{background:color-mix(in srgb,var(--newb) 20%,transparent)}
+.frztag{display:inline-block;margin-left:5px;font-size:12px;line-height:1;color:#2F7FC4;vertical-align:middle;cursor:help}
+tr.frz .cell:not(.clash):not(.chg){box-shadow:inset 0 0 0 1.5px #6FB3E8}
 .newtag{display:inline-block;margin-left:5px;font-size:10px;line-height:1;padding:2px 5px;border-radius:5px;background:var(--newb);color:var(--newb-ink);vertical-align:middle}
 .cell.pre{background:var(--pre);cursor:default}
 .varbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
@@ -528,6 +530,7 @@ const I18N = (() => {
 const D = {
 bg: {
   "rules.single": "Единичен почивен ден между смени", "e.nightOff": "само 1 почивен ден между нощни на {days}", "e.single": "единичен почивен ден на {d}-ви",
+  "fz.on": "❄ Замрази смените на {name}", "fz.off": "Размрази смените на {name}", "fz.hint": "Докато са замразени, „Генерирай“ и „Поправи текущия“ не пипат нито една смяна на {name} и местят само останалите. Това не са ръчни промени (без точка): можеш да ги размразиш по всяко време, а ръчните смени си остават каквито са.", "fz.none": "Първо трябва да има график за месеца – тогава има какво да се замрази.", "fz.tag": "Замразени смени – генераторът не ги пипа", "fz.tOn": "Смените на {name} са замразени.", "fz.tOff": "Смените на {name} са размразени.", "fz.kept": "Замразени и непипнати: {list}.", "fz.wish": "Смените на {name} са замразени. Първо ги размрази.",
   "rules.newMin": "Нов агент: първите 10 работни дни (2 седмици) поне", "e.newMin": "{name}: само {k} души на {s} на {d}-ви (в първите 2 седмици трябват поне {m})", "w.btn": "Нареди смените на {name} по желанията", "w.work": "Нареждам смените на {name}…", "w.ok": "{name}: желанията са изпълнени. Сменени са {n} клетки (с пунктир).", "w.part": "{name}: сменени са {n} клетки (с пунктир), но не всичко може да се изпълни, без да се наруши правило или покритие.", "w.fail": "{name}: не намерих как да се изпълнят желанията, без да се наруши правило или покритие. Графикът е непроменен.", "w.pins": "{name} има {n} ръчно закачени смени, които пречат на желанието: {days}. Да ги откача ли, за да може програмата да ги подреди? (Почивките и отпуските остават.)", "w.saved": "Предишният график е запазен като „{name}“.",
   "team.mm": "мин–макс", "team.whenH": "кога", "e.aftMax": "{n} смени 15-00, максимумът е {m}", "e.aftMin": "{n} смени 15-00, минимумът е {m}", "team.minS": "Минимум {s}", "team.maxS": "Максимум {s}", "h.start": "Начална дата в екипа", "h.startT": "Попълни я само за нов човек. Дните преди нея са сиви и не се броят, а първите 30 дни са в бебешко синьо.",
   "team.group": "Еднакви смени", "grp.on": "събрани", "grp.off": "може разпръснати", "grp.t": "Включено: еднаквите смени вървят заедно (напр. първо нощните, после 15-00). Изключено: няма значение, може и разпръснати", "e.group": "сменя вида смяна {n} пъти, а иска еднаквите да са събрани", "team.groupHint": "„Еднакви смени“ – включи ключа, ако човекът иска смените от един вид да са събрани, вместо да се редуват през месеца. Изключено = няма значение. ",
@@ -599,6 +602,7 @@ bg: {
 },
 en: {
   "rules.single": "Single day off between shifts", "e.nightOff": "only 1 day off between nights on {days}", "e.single": "single day off on day {d}",
+  "fz.on": "❄ Freeze {name}'s shifts", "fz.off": "Unfreeze {name}'s shifts", "fz.hint": "While frozen, \"Generate\" and \"Fix current\" don't touch any of {name}'s shifts and only move the others. These are not manual changes (no dot): you can unfreeze at any time, and manual shifts stay exactly as they are.", "fz.none": "There has to be a schedule for the month first – then there is something to freeze.", "fz.tag": "Frozen shifts – the generator won't touch them", "fz.tOn": "{name}'s shifts are frozen.", "fz.tOff": "{name}'s shifts are unfrozen.", "fz.kept": "Frozen and untouched: {list}.", "fz.wish": "{name}'s shifts are frozen. Unfreeze them first.",
   "rules.newMin": "New agent: first 10 working days (2 weeks) at least", "e.newMin": "{name}: only {k} people on {s} on day {d} (at least {m} needed in the first 2 weeks)", "w.btn": "Arrange {name}'s shifts as requested", "w.work": "Arranging {name}'s shifts…", "w.ok": "{name}: the requests are met. {n} cells changed (dashed outline).", "w.part": "{name}: {n} cells changed (dashed outline), but not everything can be met without breaking a rule or coverage.", "w.fail": "{name}: couldn't meet the requests without breaking a rule or coverage. The schedule is unchanged.", "w.pins": "{name} has {n} manually pinned shifts that go against the request: {days}. Unpin them so the program can arrange them? (Days off and vacation stay.)", "w.saved": "The previous schedule is saved as \"{name}\".",
   "team.mm": "min–max", "team.whenH": "when", "e.aftMax": "{n} 15-00 shifts, the maximum is {m}", "e.aftMin": "{n} 15-00 shifts, the minimum is {m}", "team.minS": "Minimum {s}", "team.maxS": "Maximum {s}", "h.start": "Start date in the team", "h.startT": "Only for a new person. Days before it are grey and don't count, and the first 30 days are baby blue.",
   "team.group": "Same shifts", "grp.on": "grouped", "grp.off": "can be scattered", "grp.t": "On: shifts of one kind stay together (e.g. nights first, then 15-00). Off: no preference, they can be scattered", "e.group": "switches shift type {n} times but wants the same shifts grouped", "team.groupHint": "\"Same shifts\" – switch it on if the person wants shifts of one kind together instead of alternating through the month. Off = no preference. ",
@@ -670,6 +674,7 @@ en: {
 },
 el: {
   "rules.single": "Μονό ρεπό ανάμεσα σε βάρδιες", "e.nightOff": "μόνο 1 ρεπό ανάμεσα σε νυχτερινές στις {days}", "e.single": "μονό ρεπό την ημέρα {d}",
+  "fz.on": "❄ Πάγωμα βαρδιών: {name}", "fz.off": "Ξεπάγωμα βαρδιών: {name}", "fz.hint": "Όσο είναι παγωμένες, η δημιουργία και η διόρθωση δεν αλλάζουν καμία βάρδια ({name}) και μετακινούν μόνο τους υπόλοιπους. Δεν είναι χειροκίνητες αλλαγές (χωρίς κουκκίδα): μπορείτε να τις ξεπαγώσετε όποτε θέλετε και οι χειροκίνητες βάρδιες μένουν όπως είναι.", "fz.none": "Πρέπει πρώτα να υπάρχει πρόγραμμα για τον μήνα.", "fz.tag": "Παγωμένες βάρδιες – δεν αλλάζουν στη δημιουργία", "fz.tOn": "Οι βάρδιες πάγωσαν: {name}.", "fz.tOff": "Οι βάρδιες ξεπάγωσαν: {name}.", "fz.kept": "Παγωμένες και αμετάβλητες: {list}.", "fz.wish": "Οι βάρδιες είναι παγωμένες: {name}. Ξεπαγώστε τες πρώτα.",
   "rules.newMin": "Νέο άτομο: πρώτες 10 εργάσιμες (2 εβδομάδες) τουλάχιστον", "e.newMin": "{name}: μόνο {k} άτομα στο {s} την ημέρα {d} (χρειάζονται {m} τις πρώτες 2 εβδομάδες)", "w.btn": "Τακτοποίηση βαρδιών: {name}", "w.work": "Τακτοποίηση βαρδιών: {name}…", "w.ok": "{name}: τα αιτήματα ικανοποιήθηκαν. Άλλαξαν {n} κελιά.", "w.part": "{name}: άλλαξαν {n} κελιά, αλλά δεν ικανοποιούνται όλα χωρίς παραβίαση κανόνα ή κάλυψης.", "w.fail": "{name}: δεν γίνεται χωρίς παραβίαση κανόνα ή κάλυψης. Το πρόγραμμα δεν άλλαξε.", "w.pins": "{name}: {n} καρφιτσωμένες βάρδιες είναι αντίθετες με το αίτημα: {days}. Να ξεκαρφιτσωθούν;", "w.saved": "Το προηγούμενο πρόγραμμα αποθηκεύτηκε ως «{name}».",
   "team.mm": "ελάχ.–μέγ.", "team.whenH": "πότε", "e.aftMax": "{n} βάρδιες 15-00, το μέγιστο είναι {m}", "e.aftMin": "{n} βάρδιες 15-00, το ελάχιστο είναι {m}", "team.minS": "Ελάχιστο {s}", "team.maxS": "Μέγιστο {s}", "h.start": "Ημερομηνία έναρξης", "h.startT": "Μόνο για νέο άτομο. Οι ημέρες πριν είναι γκρι και δεν μετράνε, οι πρώτες 30 είναι γαλάζιες.",
   "team.group": "Ίδιες βάρδιες", "grp.on": "μαζί", "grp.off": "και σκόρπιες", "grp.t": "Ενεργό: οι ίδιες βάρδιες μένουν μαζί. Ανενεργό: χωρίς προτίμηση", "e.group": "αλλάζει είδος βάρδιας {n} φορές, ενώ θέλει τις ίδιες μαζί", "team.groupHint": "«Ίδιες βάρδιες» – πατήστε το αν το άτομο θέλει τις ίδιες βάρδιες μαζί. ",
@@ -1721,12 +1726,19 @@ function cfg() {
 }
 // agents planned "as if not in the team" this month: they still get shifts, but coverage is met without them. Admins only.
 const isGhost = name => isAdmin() && !!(month && month.ghost && month.ghost[name]);
+// agents whose shifts are frozen this month: every solver run keeps their row as it is. Separate from the manual (pinned) cells.
+const isFrozen = name => isAdmin() && !!(month && month.frozen && month.frozen[name]);
+const frozenNames = () => team.people.filter(p => startDay(p) < 99 && isFrozen(p.name)).map(p => p.name);
+function frozenGrid() { // cells the solver must keep; an empty cell of a frozen agent may still be filled
+  return team.people.map(p => isFrozen(p.name) ? Array.from({ length: D() }, (_, i) => cellCode(p.name, i + 1).c || null) : null);
+}
+const frozenTxt = () => { const l = frozenNames(); return l.length ? ' ' + esc(tr('fz.kept', { list: l.join(', ') })) : ''; };
 const covAt = (g, d, s) => g.reduce((x, r, i) => x + (r[d] === s && !isGhost(team.people[i] && team.people[i].name) ? 1 : 0), 0);
 function cellCode(name, d) { // d 1-based
   const pp = personOf(name); if (pp && d < startDay(pp)) return { c: 'X', fixed: true, pre: true };
   const r = month.req[name] && month.req[name][d];
   if (r && r !== 'W' && r !== 'Z') return { c: r, fixed: true };
-  const res = month.result && month.result[name];
+  const res = month.result ? month.result[name] : isFrozen(name) && month.frozenKeep && month.frozenKeep[name]; // frozenKeep: frozen rows that outlive "Clear generated"
   if (res && res[d - 1] === 'X' && pp && pp.start && !month.imported) return { c: null, fixed: false, want: r === 'W', noN: r === 'Z' }; // the start date was moved earlier
   return { c: res ? res[d - 1] : null, fixed: false, want: r === 'W', noN: r === 'Z' }; // W: wants to work, the generator picks the shift
 }
@@ -1771,7 +1783,7 @@ function render() {
   viewOrder().forEach(i => { const p = team.people[i];
     if (BY_ROLE) { const g = roleKey(p); if (g !== lastGrp) { lastGrp = g; const cnt = team.people.filter(q => roleKey(q) === g && startDay(q) < 99).length;
       h += `<tr class="grp" data-grp="${g}"><th class="name">${tr('grp.' + g)}<span class="gcount">${cnt}</span></th><td colspan="${showPrev + days + (SHOW_STATS ? 6 : 0)}">${!anyRole && canDrag ? `<span class="ghint">${tr('grp.hint')}</span>` : ''}</td></tr>`; } }
-    h += `<tr class="ag${selRow === i ? ' sel' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn${isGhost(p.name) ? ' ghost' : ''}" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button>${isGhost(p.name) ? `<span class="ghtag" title="${esc(tr('gh.tagT'))}">${tr('gh.tag')}</span>` : ''}${p.start && (isNewDay(p, Math.max(1, startDay(p))) || isNewDay(p, D())) ? `<span class="newtag" title="${esc(tr('nw.tagT', { d: fmtDay(lastNew(p)) }))}">${tr('nw.tag')}</span>` : ''}</th>`;
+    h += `<tr class="ag${selRow === i ? ' sel' : ''}${isFrozen(p.name) ? ' frz' : ''}" data-row="${i}"><th class="name" scope="row">${canDrag ? `<span class="grip" data-grip="${i}" title="${esc(tr('g.drag'))}" aria-hidden="true">⠿</span>` : ''}<button class="namebtn${isGhost(p.name) ? ' ghost' : ''}" data-hours="${i}" title="${esc(tr('g.hours', { name: p.name }))}">${esc(p.name || '—')}</button>${isGhost(p.name) ? `<span class="ghtag" title="${esc(tr('gh.tagT'))}">${tr('gh.tag')}</span>` : ''}${isFrozen(p.name) ? `<span class="frztag" role="img" aria-label="${esc(tr('fz.tag'))}" title="${esc(tr('fz.tag'))}">❄</span>` : ''}${p.start && (isNewDay(p, Math.max(1, startDay(p))) || isNewDay(p, D())) ? `<span class="newtag" title="${esc(tr('nw.tagT', { d: fmtDay(lastNew(p)) }))}">${tr('nw.tag')}</span>` : ''}</th>`;
     const tail = prevTailFor(p.name);
     for (let k = showPrev; k >= 1; k--) {
       const c = tail[7 - k];
@@ -1895,7 +1907,7 @@ function renderStatus(extra) {
   const warns = ENGINE.warnings(cfg(), gridNow());
   const noSen = team.people.some(p => p.start && startDay(p) < 99 && isNewDay(p, D())) && !team.people.some(p => roleKey(p) === 'senior') && (team.mentor || 'avoid') !== 'allow' ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.noSenior')) + '</span>' : '';
   const warnTxt = noSen + (warns.length ? ' <span style="display:block;margin-top:4px">' + esc(tr('st.warn')) + ' ' + warns.map(esc).join('; ') + '</span>' : '');
-  const cw = cfg(), wb = busy || live ? [] : team.people.map((p, i) => i).filter(i => startDay(team.people[i]) < 99 && ENGINE.wishMiss(cw, g, i) > 0);
+  const cw = cfg(), wb = busy || live ? [] : team.people.map((p, i) => i).filter(i => startDay(team.people[i]) < 99 && !isFrozen(team.people[i].name) && ENGINE.wishMiss(cw, g, i) > 0);
   const wishTxt = wb.length ? '<span class="wishrow">' + wb.map(i => `<button type="button" class="btn sm" data-wish="${i}">${esc(tr('w.btn', { name: team.people[i].name }))}</button>`).join('') + '</span>' : '';
   if (!probs.length) { el.className = 'status ok'; el.innerHTML = (extra ? extra + ' ' : '') + tr('st.ok') + thinTxt + warnTxt + wishTxt; }
   else { el.className = 'status bad'; el.innerHTML = `${extra ? extra + '<br>' : ''}${probs.length === 1 ? tr('st.bad1') : tr('st.badN', { n: probs.length })}. ${tr('st.badTail')}<ul>${probs.map(p => '<li>' + esc(p) + '</li>').join('')}</ul>${wishTxt}`; }
@@ -2153,9 +2165,9 @@ async function generate() {
   changed = new Set();
   busy = true; lockUi(); renderVariants(); $('#export').disabled = true;
   const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.working') + capTxt() + ' <div class="progress"><i id="pg"></i></div>';
-  let tries = 3; const iters = 1000000; let best = null;
+  let tries = 3; const iters = 1000000, keep = frozenGrid(); let best = null;
   for (let t = 0; t < tries; t++) {
-    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters, wide: true });
+    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters, keep, wide: true });
     let r;
     do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / tries) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
     if (!best || r.best.score < best.score) best = r.best;
@@ -2163,12 +2175,12 @@ async function generate() {
     if (t === tries - 1 && tries < 8 && (ENGINE.problems(c, best.grid).length || thinN)) tries++; // a rule is still broken or a night is short: keep searching, up to 8 rounds
   }
   month.result = {}; team.people.forEach((p, i) => month.result[p.name] = best.grid[i]);
-  delete month.imported;
+  delete month.imported; delete month.frozenKeep;
   doneCache[Y + '-' + M] = true;
   saveMonth();
   busy = false;
   render();
-  renderStatus(tr('st.done'));
+  renderStatus(tr('st.done') + frozenTxt());
   if (ENGINE.problems(cfg(), gridNow()).length) toast(tr('t.notAll'));
 }
 
@@ -2202,7 +2214,7 @@ async function generateFrom(from) {
   const before = gridNow(), s0 = shortFrom(before, from);
   // a small cost per moved cell: shifts move only when that makes the schedule better
   const c = Object.assign(cfg(), { base: before, baseW: 5 });
-  const keep = before.map(r => r.map((v, d) => d < from - 1 ? v : null));
+  const fz = frozenGrid(), keep = before.map((r, i) => r.map((v, d) => d < from - 1 ? v : fz[i] ? fz[i][d] : null));
   busy = true; changed = new Set(); lockUi(); renderVariants(); $('#export').disabled = true;
   const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.working') + ' <div class="progress"><i id="pg"></i></div>';
   const tries = 6, iters = 700000; let best = null;
@@ -2217,7 +2229,7 @@ async function generateFrom(from) {
   if (changed.size) delete month.imported;
   saveMonth(); busy = false; render();
   const s1 = shortFrom(gridNow(), from), dd = String(from).padStart(2, '0') + '.' + String(M).padStart(2, '0');
-  renderStatus(changed.size ? tr('gf.done', { n: changed.size, d: dd }) + ' ' + tr('gf.cmp', { d: dd, n0: s0.N, n1: s1.N, a0: s0.A, a1: s1.A, m0: s0.M, m1: s1.M }) : tr('gf.none', { d: dd }));
+  renderStatus(changed.size ? tr('gf.done', { n: changed.size, d: dd }) + ' ' + tr('gf.cmp', { d: dd, n0: s0.N, n1: s1.N, a0: s0.A, a1: s1.A, m0: s0.M, m1: s1.M }) : tr('gf.none', { d: dd })); if (frozenTxt()) $('#status').insertAdjacentHTML('beforeend', frozenTxt());
   if (ENGINE.problems(cfg(), gridNow()).length) toast(tr('t.notAll'));
 }
 // ---------- arrange one agent's shifts by their wishes, moving the others as little as possible ----------
@@ -2227,6 +2239,7 @@ function notWorse(a, b) { // schedule b covers at least as well as a, breaks no 
 }
 async function applyWishes(i) {
   const p = team.people[i]; if (busy || live || !p || !month.result) return;
+  if (isFrozen(p.name)) { toast(tr('fz.wish', { name: p.name })); return; }
   const half = Math.floor(D() / 2), wh = { M: p.mHalf, A: p.aHalf, N: p.nightHalf }, r = month.req[p.name] || {};
   const against = Object.keys(r).map(Number).filter(d => ['M', 'A', 'N'].includes(r[d]) && ((wh[r[d]] === 'second' && d <= half) || (wh[r[d]] === 'first' && d > half) || (p.group && Object.values(wh).every(x => !x || x === 'any')))).sort((a, b) => a - b);
   const unpin = against.length > 0 && confirm(tr('w.pins', { name: p.name, n: against.length, days: against.map(d => d + ' (' + SL(r[d]) + ')').join(', ') }));
@@ -2238,7 +2251,7 @@ async function applyWishes(i) {
   const el = $('#status'); el.className = 'status info'; el.innerHTML = esc(tr('w.work', { name: p.name })) + ' <div class="progress"><i id="pg"></i></div>';
   let best = null; const tries = 6;
   for (let t = 0; t < tries; t++) {
-    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters: 600000, start: before, T0: [60, 200, 120, 500, 60, 300][t], T1: 0.3, wide: true, Hs: t % 2 ? 1500 : 0 });
+    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters: 600000, keep: frozenGrid(), start: before, T0: [60, 200, 120, 500, 60, 300][t], T1: 0.3, wide: true, Hs: t % 2 ? 1500 : 0 });
     let q; do { q = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + q.progress) / tries) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!q.done);
     if (notWorse(before, q.best.grid) && ENGINE.wishMiss(cfg(), q.best.grid, i) < was && (!best || q.best.score < best.score)) best = q.best;
   }
@@ -2346,7 +2359,7 @@ async function repair(focus) {
   const el = $('#status'); el.className = 'status info'; el.innerHTML = tr('st.fixing') + ' <div class="progress"><i id="pg"></i></div>';
   const tries = 4, iters = 400000; let best = null;
   for (let t = 0; t < tries; t++) {
-    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters, start: before, T0: 60, T1: 0.2, wide: true, Hs: focus ? 2000 : 0 });
+    const s = ENGINE.solver(c, { seed: (Date.now() + t * 7919) & 0xffffff, iters, keep: frozenGrid(), start: before, T0: 60, T1: 0.2, wide: true, Hs: focus ? 2000 : 0 });
     let r;
     do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / tries) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
     if (!best || r.best.score < best.score) best = r.best;
@@ -2358,9 +2371,9 @@ async function repair(focus) {
   if (!focus && (missOf(best.grid) > 0 || offs(best.grid)[0] > 0)) {
     const better = (a, b) => { const x = missOf(a), y = missOf(b), p = offs(a), q = offs(b); return y <= x && q[0] <= p[0] && q[1] <= p[1] && (y < x || q[0] < p[0]); };
     const g1 = best.grid, c2 = Object.assign(cfg(), { base: before, baseW: 25 }); let b2 = null; const n2 = 6;
-    c2.team.forEach((t, i) => { if (ENGINE.wishMiss(cw, g1, i) > 0) t.wishW = 500; });
+    c2.team.forEach((t, i) => { if (!isFrozen(t.name) && ENGINE.wishMiss(cw, g1, i) > 0) t.wishW = 500; });
     for (let t = 0; t < n2; t++) {
-      const s = ENGINE.solver(c2, { seed: (Date.now() + t * 104729) & 0xffffff, iters: 600000, start: g1, T0: [60, 200, 120, 500, 60, 300][t], T1: 0.3, wide: true, Hs: t % 2 ? 1500 : 0 });
+      const s = ENGINE.solver(c2, { seed: (Date.now() + t * 104729) & 0xffffff, iters: 600000, keep: frozenGrid(), start: g1, T0: [60, 200, 120, 500, 60, 300][t], T1: 0.3, wide: true, Hs: t % 2 ? 1500 : 0 });
       let r; do { r = s.step(20000); const pg = $('#pg'); if (pg) pg.style.width = (((t + r.progress) / n2) * 100).toFixed(1) + '%'; await new Promise(f => setTimeout(f, 0)); } while (!r.done);
       if (notWorse(g1, r.best.grid) && better(g1, r.best.grid) && (!b2 || r.best.score < b2.score)) b2 = r.best;
     }
@@ -2382,7 +2395,7 @@ async function repair(focus) {
   saveMonth();
   busy = false;
   render();
-  const msg = focus ? tr('st.filled', { s: SL(focus.s), d: focus.d + 1 + '.' + String(M).padStart(2, '0'), n: changed.size }) : (changed.size ? tr('st.fixed', { n: changed.size }) + (saved ? ' ' + esc(tr('w.saved', { name: saved.name })) : '') : tr('st.fixedNone'));
+  const msg = focus ? tr('st.filled', { s: SL(focus.s), d: focus.d + 1 + '.' + String(M).padStart(2, '0'), n: changed.size }) : (changed.size ? tr('st.fixed', { n: changed.size }) + (saved ? ' ' + esc(tr('w.saved', { name: saved.name })) : '') : tr('st.fixedNone')) + (focus ? '' : frozenTxt());
   renderStatus(msg + (newShort.length ? ' ' + tr('st.newShort', { list: newShort.join(', ') }) : ''));
   if (ENGINE.problems(cfg(), gridNow()).length) toast(tr('t.notAll'));
 }
@@ -2460,7 +2473,7 @@ $('#teamtbl').addEventListener('change', e => {
   const p = team.people[+t.dataset.i]; const f = t.dataset.f;
   if (f === 'name') {
     const old = p.name, nw = t.value.trim();
-    if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin, month.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
+    if (old && nw && old !== nw) for (const obj of [month.req, month.result, month.prevTail, month.vacMin, month.ghost, month.frozen, month.frozenKeep]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     if (old && nw && old !== nw && team.posOrder) team.posOrder = team.posOrder.map(x => x === old ? nw : x);
     if (old && nw && old !== nw) for (const v of month.variants || []) for (const obj of [v.req, v.result, v.vacMin, v.ghost]) if (obj && obj[old]) { obj[nw] = obj[old]; delete obj[old]; }
     p.name = nw; saveMonth();
@@ -3466,7 +3479,7 @@ $('#importF').addEventListener('change', async e => {
   msg += '\n\n' + tr('imp.continue');
   if (!confirm(msg)) return;
   const doc = Object.assign({ req: {}, result: null, norm: null, prevTail: {} }, old || {});
-  doc.result = r.result; doc.req = {}; doc.imported = true;
+  doc.result = r.result; doc.req = {}; doc.imported = true; delete doc.frozen; delete doc.frozenKeep;
   clearTimeout(save['t' + k]); pending[k] = null;
   try { await db.doc('sched/' + k).set(JSON.parse(JSON.stringify(doc))); }
   catch (err) { toast(tr('t.saveFail', { e: err.message || err.code })); return; }
@@ -3474,14 +3487,14 @@ $('#importF').addEventListener('change', async e => {
   Y = r.year; M = r.month; await openMonth();
   toast(tr('imp.done', { m: MONTHS[r.month - 1], y: r.year }));
 });
-$('#clearRes').addEventListener('click', () => { if (!month.result || !confirm(tr('c.clearRes'))) return; month.result = null; changed = new Set(); saveMonth(); render(); });
+$('#clearRes').addEventListener('click', () => { if (!month.result || !confirm(tr('c.clearRes') + frozenTxt())) return; { const l = frozenNames(); if (l.length) { month.frozenKeep = {}; for (const n of l) month.frozenKeep[n] = Array.from({ length: D() }, (_, i) => cellCode(n, i + 1).c || null); } else delete month.frozenKeep; } month.result = null; changed = new Set(); saveMonth(); render(); });
 $('#clearReq').addEventListener('click', () => {
   if (busy) return;
   const n = Object.values(month.req || {}).reduce((a, r) => a + Object.keys(r || {}).length, 0);
   if (!n) { toast(tr('t.noReq')); return; }
   if (!confirm(tr('c.clearReq', { m: MONTHS[M - 1] + ' ' + Y, n }))) return;
   // the removed manual cells are emptied too, so nothing of them stays on screen; "Generate" fills them again
-  if (month.result) for (const [name, r] of Object.entries(month.req)) if (month.result[name]) for (const d of Object.keys(r)) month.result[name][d - 1] = null;
+  if (month.result) for (const [name, r] of Object.entries(month.req)) if (month.result[name] && !isFrozen(name)) for (const d of Object.keys(r)) month.result[name][d - 1] = null;
   month.req = {}; saveMonth(); closePop(); render(); toast(tr('t.reqCleared', { n }));
 });
 
@@ -3511,6 +3524,8 @@ function openHours(i) {
   if (out) h += `<tr><td>${tr('h.x')}</td><td>${out}</td><td></td><td></td></tr>`;
   h += `</tbody></table><p class="hint" style="margin-top:12px">${month.result ? '' : tr('h.notGen') + ' '}${tr('h.note')}</p>`;
   if (isAdmin()) h += `<div class="ghbox"><label class="startf"><span>${tr('h.start')}</span><input type="date" data-start="${i}" value="${esc(p.start || '')}" ${busy || live ? 'disabled' : ''}></label><p class="hint">${tr('h.startT')}</p></div>`;
+  if (isAdmin()) { const on = isFrozen(p.name), nm = esc(p.name || '—'), can = on || !!month.result;
+    h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-freeze="${i}" aria-pressed="${on}" ${busy || live || !can ? 'disabled' : ''}>${tr(on ? 'fz.off' : 'fz.on', { name: nm })}</button><p class="hint">${tr(can ? 'fz.hint' : 'fz.none', { name: nm })}</p></div>`; }
   if (isAdmin()) { const on = isGhost(p.name), nm = esc(p.name || '—');
     h += `<div class="ghbox"><button class="btn${on ? '' : ' primary'}" data-ghost="${i}" ${busy || live ? 'disabled' : ''}>${tr(on ? 'gh.btnOff' : 'gh.btnOn', { name: nm })}</button><p class="hint">${tr('gh.hint', { name: nm })}</p></div>`; }
   $('#hoursBody').innerHTML = h; $('#hoursBg').hidden = false; $('#hoursX').focus();
@@ -3520,6 +3535,16 @@ $('#hoursBody').addEventListener('change', e => {
   const p = team.people[+t.dataset.start]; if (!p) return;
   if (parseDay(t.value)) p.start = t.value; else delete p.start;
   saveTeam(); render(); if (startDay(p) > 98) closeHours(); else openHours(+t.dataset.start); toast(tr('t.regen'));
+});
+$('#hoursBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-freeze]'); if (!b || !isAdmin() || busy || live) return;
+  const p = team.people[+b.dataset.freeze]; if (!p) return;
+  const on = !isFrozen(p.name); if (on && !month.result) return;
+  month.frozen = month.frozen || {};
+  if (on) month.frozen[p.name] = true;
+  else { delete month.frozen[p.name]; if (month.frozenKeep) delete month.frozenKeep[p.name]; }
+  saveMonth(); render(); openHours(+b.dataset.freeze);
+  toast(tr(on ? 'fz.tOn' : 'fz.tOff', { name: p.name }));
 });
 $('#hoursBody').addEventListener('click', e => {
   const b = e.target.closest('[data-ghost]'); if (!b || !isAdmin() || busy || live) return;
